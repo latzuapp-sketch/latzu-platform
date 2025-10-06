@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  neo4j:
+    image: neo4j:5.15-community
+    container_name: latzu_neo4j
+    ports:
+      - "7474:7474" # HTTP
+      - "7687:7687" # Bolt
+    environment:
+      # Authentication
+      - NEO4J_AUTH=neo4j/latzu_secure_password_2025
+
+      # Memory settings (adjust based on your system)
+      - NEO4J_server_memory_heap_initial__size=512M
+      - NEO4J_server_memory_heap_max__size=2G
+      - NEO4J_server_memory_pagecache_size=1G
+
+      # Performance settings
+      - NEO4J_dbms_connector_bolt_thread__pool__min__size=5
+      - NEO4J_dbms_connector_bolt_thread__pool__max__size=400
+
+      # Security settings
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*
+
+      # Logging
+      - NEO4J_server_logs_debug_level=INFO
+
+      # APOC plugin
+      - NEO4J_PLUGINS=["apoc"]
+
+    volumes:
+      # Data persistence
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/plugins
+
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7474" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - latzu_network
+
+    restart: unless-stopped
+
+volumes:
+  neo4j_data:
+    driver: local
+  neo4j_logs:
+    driver: local
+  neo4j_import:
+    driver: local
+  neo4j_plugins:
+    driver: local
+
+networks:
+  latzu_network:
+    driver: bridge

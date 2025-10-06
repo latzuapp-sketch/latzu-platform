@@ -1,0 +1,178 @@
+[tool.poetry]
+name = "latzu-platform"
+version = "0.1.0"
+description = "Plataforma de Meta-Modelo Dinámico con Neo4j - Sistema RAG Multi-Tenant"
+authors = ["Latzu Team"]
+readme = "README.md"
+packages = [
+    { include = "packages" },
+    { include = "apps" },
+]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+# Core
+neo4j = "^5.15.0"
+python-dotenv = "^1.0.0"
+pydantic = "^2.5.0"
+pydantic-settings = "^2.1.0"
+
+# FastAPI (E2)
+fastapi = "^0.108.0"
+uvicorn = {extras = ["standard"], version = "^0.25.0"}
+
+# Async & Performance
+asyncio = "^3.4.3"
+aiofiles = "^23.2.1"
+
+# Observability
+structlog = "^24.1.0"
+python-json-logger = "^2.0.7"
+
+# Utils
+python-dateutil = "^2.8.2"
+pytz = "^2024.1"
+email-validator = "^2.3.0"
+
+[tool.poetry.group.dev.dependencies]
+# Testing
+pytest = "^7.4.3"
+pytest-asyncio = "^0.23.2"
+pytest-cov = "^4.1.0"
+pytest-timeout = "^2.2.0"
+pytest-mock = "^3.12.0"
+
+# Code Quality
+ruff = "^0.1.9"
+black = "^23.12.1"
+mypy = "^1.8.0"
+pre-commit = "^3.6.0"
+
+# Dev Tools
+ipython = "^8.19.0"
+ipdb = "^0.13.13"
+
+[tool.poetry.scripts]
+latzu-migrate = "scripts.migrate:main"
+latzu-seed = "scripts.seed:main"
+latzu-checks = "scripts.checks:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+# ==========================================
+# RUFF - Linter & Formatter
+# ==========================================
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "ARG", # flake8-unused-arguments
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+    "B904",  # raise from
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]  # unused imports
+"tests/**/*.py" = ["ARG001", "ARG002"]  # unused args in tests
+
+# ==========================================
+# BLACK - Code Formatter
+# ==========================================
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+# ==========================================
+# MYPY - Type Checker
+# ==========================================
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "normal"
+
+[[tool.mypy.overrides]]
+module = "neo4j.*"
+ignore_missing_imports = true
+
+# ==========================================
+# PYTEST - Testing
+# ==========================================
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=packages",
+    "--cov=apps",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+    "--tb=short",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+asyncio_mode = "auto"
+timeout = 30
+
+# ==========================================
+# COVERAGE
+# ==========================================
+[tool.coverage.run]
+source = ["packages", "apps"]
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+    "*/migrations/*",
+]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
