@@ -5,15 +5,31 @@ Database migration script.
 Executes Cypher migration files in order.
 """
 
+import logging
 import sys
 from pathlib import Path
 
-from packages.core.db import close_driver, get_driver
-from packages.shared.config import get_settings
-from packages.shared.logging import get_logger, setup_logging
+from neo4j import GraphDatabase
+from pydantic_settings import BaseSettings
 
-setup_logging()
-log = get_logger(__name__)
+
+# Simple settings
+class Settings(BaseSettings):
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = "latzu_secure_password_2025"
+    neo4j_database: str = "neo4j"
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+
+
+settings = Settings()
+driver = GraphDatabase.driver(
+    settings.neo4j_uri, auth=(settings.neo4j_user, settings.neo4j_password)
+)
+log = logging.getLogger(__name__)
 
 
 def get_migration_files() -> list[Path]:
@@ -70,9 +86,6 @@ def execute_migration(file_path: Path) -> bool:
         else:
             # Execute as single transaction block
             statements = [content.strip()] if content.strip() else []
-
-        settings = get_settings()
-        driver = get_driver()
 
         with driver.session(database=settings.neo4j_database) as session:
             for i, statement in enumerate(statements):
@@ -155,7 +168,7 @@ def main():
         sys.exit(1)
 
     finally:
-        close_driver()
+        driver.close()
 
 
 if __name__ == "__main__":

@@ -5,14 +5,14 @@ Este router proporciona endpoints para crear, eliminar y consultar
 relaciones entre cualquier tipo de entidades definidas en el meta-modelo.
 """
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from packages.core.db.exceptions import ValidationError
-from packages.core.services.dynamic_relationship import get_dynamic_relationship_service
-from packages.shared.logging import get_logger
+from core.db.exceptions import ValidationError
+from core.services.dynamic_relationship import get_dynamic_relationship_service
+from shared.logging import get_logger
 
 log = get_logger(__name__)
 
@@ -32,7 +32,7 @@ class CreateRelationshipRequest(BaseModel):
     relType: str = Field(..., description="Tipo de relación (ej: 'HAS_ROLE')")
     toEntity: str = Field(..., description="Tipo de entidad destino (ej: 'context')")
     toKey: str = Field(..., description="Key de la entidad destino")
-    properties: Optional[dict[str, Any]] = Field(
+    properties: dict[str, Any] | None = Field(
         None, description="Propiedades adicionales de la relación"
     )
 
@@ -63,7 +63,7 @@ class RelationshipResponse(BaseModel):
     """Response con información de una relación."""
 
     type: str
-    direction: Optional[str] = None
+    direction: str | None = None
     from_: dict[str, Any] = Field(..., alias="from")
     to: dict[str, Any]
     properties: dict[str, Any] = {}
@@ -245,7 +245,7 @@ async def get_entity_relationships(
     direction: str = Query(
         "both", regex="^(outgoing|incoming|both)$", description="Dirección de las relaciones"
     ),
-    rel_type: Optional[str] = Query(None, description="Tipo de relación para filtrar (opcional)"),
+    rel_type: str | None = Query(None, description="Tipo de relación para filtrar (opcional)"),
     user: dict[str, Any] = Depends(get_current_user),
 ) -> list[dict[str, Any]]:
     """

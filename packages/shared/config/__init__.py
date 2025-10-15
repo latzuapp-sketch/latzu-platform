@@ -1,5 +1,0 @@
-"""Configuration management for Latzu Platform."""
-
-from packages.shared.config.settings import Settings, get_settings
-
-__all__ = ["Settings", "get_settings"]

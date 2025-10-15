@@ -11,41 +11,49 @@ Este archivo testea todo el sistema dinámico:
 
 import pytest
 
-from packages.core.db.exceptions import ValidationError
-from packages.core.services import (
+from core.db.exceptions import ValidationError
+from core.services.dynamic_entity import get_dynamic_entity_service
+from core.services.dynamic_relationship import get_dynamic_relationship_service
+from core.services.helpers import (
     create_context,
     create_link,
-    # Type-safe helpers
     create_person,
     create_tenant,
-    # Dynamic services
-    get_dynamic_entity_service,
-    get_dynamic_relationship_service,
-    get_meta_schema_service,
     record_event,
 )
+from core.services.meta_schema import get_meta_schema_service
 
 # ============================================================================
 # FIXTURES
 # ============================================================================
 
 
-@pytest.fixture
-def setup_tenant(clean_db):
-    """Setup tenant y ejecuta bootstrap de entidades core."""
+@pytest.fixture(scope="session")
+def bootstrap_entities():
+    """Bootstrap entities once for entire test session."""
     import subprocess
     import sys
 
-    # Ejecutar bootstrap para crear EntityDef de Person, Context, Event
+    # Only run bootstrap once for all tests
     result = subprocess.run(
         [sys.executable, "scripts/bootstrap_core_entities.py"],
         capture_output=True,
         text=True,
+        timeout=60,
     )
 
     if result.returncode != 0:
         pytest.fail(f"Bootstrap failed: {result.stderr}")
 
+    return True
+
+
+@pytest.fixture
+def setup_tenant(clean_db, bootstrap_entities):
+    """Setup tenant - bootstrap already done at session level."""
+    # clean_db ensures we have a clean test_tenant
+    # bootstrap_entities ensures EntityDefs exist
+    # Just yield the tenant key
     yield "edu_demo"
 
 
@@ -146,12 +154,13 @@ class TestHelpers:
 class TestDynamicCRUD:
     """Test CRUD completo usando sistema dinámico."""
 
-    def test_create_and_get(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_create_and_get(self, setup_tenant):
         """Test crear y obtener entidad."""
         service = get_dynamic_entity_service()
 
         # Create
-        person = service.create(
+        person = await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={
@@ -166,7 +175,7 @@ class TestDynamicCRUD:
         assert person["name"] == "Test Person 1"
 
         # Get
-        retrieved = service.get(
+        retrieved = await service.get(
             tenant_key="edu_demo",
             entity_key="person",
             key="test_person_1",
@@ -176,13 +185,14 @@ class TestDynamicCRUD:
         assert retrieved["key"] == person["key"]
         assert retrieved["name"] == person["name"]
 
-    def test_list_entities(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_list_entities(self, setup_tenant):
         """Test listar entidades."""
         service = get_dynamic_entity_service()
 
         # Create multiple
         for i in range(5):
-            service.create(
+            await service.create(
                 tenant_key="edu_demo",
                 entity_key="person",
                 data={
@@ -193,23 +203,23 @@ class TestDynamicCRUD:
             )
 
         # List
-        persons = service.list(
+        persons = await service.list(
             tenant_key="edu_demo",
             entity_key="person",
             limit=10,
-            user_context={"role": "admin"},
         )
 
         assert len(persons) >= 5
         keys = [p["key"] for p in persons]
         assert "person_list_0" in keys
 
-    def test_update_entity(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_update_entity(self, setup_tenant):
         """Test actualizar entidad."""
         service = get_dynamic_entity_service()
 
         # Create
-        person = service.create(
+        person = await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "person_update", "name": "Original Name"},
@@ -217,7 +227,7 @@ class TestDynamicCRUD:
         )
 
         # Update
-        updated = service.update(
+        updated = await service.update(
             tenant_key="edu_demo",
             entity_key="person",
             key="person_update",
@@ -228,12 +238,13 @@ class TestDynamicCRUD:
         assert updated["name"] == "Updated Name"
         assert updated["updatedAt"] != person["createdAt"]
 
-    def test_delete_entity(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_delete_entity(self, setup_tenant):
         """Test eliminar entidad."""
         service = get_dynamic_entity_service()
 
         # Create
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "person_delete", "name": "To Delete"},
@@ -241,7 +252,7 @@ class TestDynamicCRUD:
         )
 
         # Delete
-        deleted = service.delete(
+        deleted = await service.delete(
             tenant_key="edu_demo",
             entity_key="person",
             key="person_delete",
@@ -251,7 +262,7 @@ class TestDynamicCRUD:
         assert deleted is True
 
         # Verify deleted
-        retrieved = service.get(
+        retrieved = await service.get(
             tenant_key="edu_demo",
             entity_key="person",
             key="person_delete",
@@ -270,19 +281,20 @@ class TestDynamicCRUD:
 class TestDynamicRelationships:
     """Test relaciones dinámicas."""
 
-    def test_create_relationship(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_create_relationship(self, setup_tenant):
         """Test crear relación."""
         service = get_dynamic_entity_service()
         rel_service = get_dynamic_relationship_service()
 
         # Create entities
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "teacher_1", "name": "Teacher One"},
             user_context={"role": "admin"},
         )
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="context",
             data={"key": "course_1", "name": "Course One", "type": "course"},
@@ -290,7 +302,7 @@ class TestDynamicRelationships:
         )
 
         # Create relationship
-        link = rel_service.create_link(
+        link = await rel_service.create_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="teacher_1",
@@ -304,25 +316,26 @@ class TestDynamicRelationships:
         assert link["role"] == "teacher"
         assert link["since"] == "2025-01-01"
 
-    def test_get_relationships(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_get_relationships(self, setup_tenant):
         """Test obtener relaciones."""
         service = get_dynamic_entity_service()
         rel_service = get_dynamic_relationship_service()
 
         # Setup
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "student_1", "name": "Student One"},
             user_context={"role": "admin"},
         )
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="context",
             data={"key": "course_2", "name": "Course Two", "type": "course"},
             user_context={"role": "admin"},
         )
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="context",
             data={"key": "course_3", "name": "Course Three", "type": "course"},
@@ -330,7 +343,7 @@ class TestDynamicRelationships:
         )
 
         # Create multiple relationships
-        rel_service.create_link(
+        await rel_service.create_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="student_1",
@@ -339,7 +352,7 @@ class TestDynamicRelationships:
             to_key="course_2",
             properties={"role": "student"},
         )
-        rel_service.create_link(
+        await rel_service.create_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="student_1",
@@ -350,7 +363,7 @@ class TestDynamicRelationships:
         )
 
         # Get relationships
-        rels = rel_service.get_relationships(
+        rels = await rel_service.get_relationships(
             tenant_key="edu_demo",
             entity_key="person",
             key="student_1",
@@ -360,19 +373,20 @@ class TestDynamicRelationships:
         assert len(rels) == 2
         assert all(r["type"] == "HAS_ROLE" for r in rels)
 
-    def test_remove_relationship(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_remove_relationship(self, setup_tenant):
         """Test eliminar relación."""
         service = get_dynamic_entity_service()
         rel_service = get_dynamic_relationship_service()
 
         # Setup
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "person_rel_1", "name": "Person"},
             user_context={"role": "admin"},
         )
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="context",
             data={"key": "context_rel_1", "name": "Context", "type": "course"},
@@ -380,7 +394,7 @@ class TestDynamicRelationships:
         )
 
         # Create relationship
-        rel_service.create_link(
+        await rel_service.create_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="person_rel_1",
@@ -390,7 +404,7 @@ class TestDynamicRelationships:
         )
 
         # Remove relationship
-        removed = rel_service.remove_link(
+        removed = await rel_service.remove_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="person_rel_1",
@@ -402,7 +416,7 @@ class TestDynamicRelationships:
         assert removed is True
 
         # Try to remove again
-        removed_again = rel_service.remove_link(
+        removed_again = await rel_service.remove_link(
             tenant_key="edu_demo",
             from_entity_key="person",
             from_key="person_rel_1",
@@ -413,13 +427,14 @@ class TestDynamicRelationships:
 
         assert removed_again is False
 
-    def test_get_related_entities(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_get_related_entities(self, setup_tenant):
         """Test obtener entidades relacionadas."""
         service = get_dynamic_entity_service()
         rel_service = get_dynamic_relationship_service()
 
         # Setup
-        service.create(
+        await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": "teacher_2", "name": "Teacher Two"},
@@ -427,13 +442,13 @@ class TestDynamicRelationships:
         )
 
         for i in range(3):
-            service.create(
+            await service.create(
                 tenant_key="edu_demo",
                 entity_key="context",
                 data={"key": f"course_rel_{i}", "name": f"Course {i}", "type": "course"},
                 user_context={"role": "admin"},
             )
-            rel_service.create_link(
+            await rel_service.create_link(
                 tenant_key="edu_demo",
                 from_entity_key="person",
                 from_key="teacher_2",
@@ -443,7 +458,7 @@ class TestDynamicRelationships:
             )
 
         # Get related entities
-        courses = rel_service.get_related_entities(
+        courses = await rel_service.get_related_entities(
             tenant_key="edu_demo",
             entity_key="person",
             key="teacher_2",
@@ -464,13 +479,14 @@ class TestDynamicRelationships:
 class TestDynamicValidations:
     """Test validaciones dinámicas basadas en PropDef."""
 
-    def test_required_field_validation(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_required_field_validation(self, setup_tenant):
         """Test validación de campos requeridos."""
         service = get_dynamic_entity_service()
 
         # Try to create without required field 'name'
         with pytest.raises(ValidationError) as exc_info:
-            service.create(
+            await service.create(
                 tenant_key="edu_demo",
                 entity_key="person",
                 data={"key": "invalid_person"},  # Missing 'name'
@@ -479,13 +495,14 @@ class TestDynamicValidations:
 
         assert "'name' is required" in str(exc_info.value)
 
-    def test_email_pattern_validation(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_email_pattern_validation(self, setup_tenant):
         """Test validación de patrón de email."""
         service = get_dynamic_entity_service()
 
         # Try to create with invalid email
         with pytest.raises(ValidationError) as exc_info:
-            service.create(
+            await service.create(
                 tenant_key="edu_demo",
                 entity_key="person",
                 data={
@@ -498,13 +515,14 @@ class TestDynamicValidations:
 
         assert "email" in str(exc_info.value).lower() or "format" in str(exc_info.value).lower()
 
-    def test_type_validation(self, setup_tenant):
+    @pytest.mark.asyncio
+    async def test_type_validation(self, setup_tenant):
         """Test validación de tipos."""
         service = get_dynamic_entity_service()
 
         # name should be string, not integer
         with pytest.raises(ValidationError) as exc_info:
-            service.create(
+            await service.create(
                 tenant_key="edu_demo",
                 entity_key="person",
                 data={
@@ -526,14 +544,15 @@ class TestDynamicValidations:
 class TestMultiTenancy:
     """Test aislamiento multi-tenant."""
 
-    def test_tenant_isolation(self, clean_db):
+    @pytest.mark.asyncio
+    async def test_tenant_isolation(self, clean_db):
         """Test que los tenants están aislados."""
         # Bootstrap para ambos tenants
         import subprocess
         import sys
         from uuid import uuid4
 
-        subprocess.run([sys.executable, "scripts/bootstrap_core_entities.py"])
+        subprocess.run([sys.executable, "scripts/bootstrap_core_entities.py"], timeout=60)
 
         # Crear segundo tenant
         create_tenant(
@@ -547,14 +566,14 @@ class TestMultiTenancy:
         # Create person con misma key en ambos tenants (usar key único para evitar colisiones)
         unique_key = f"user_{str(uuid4())[:8]}"
 
-        person_a = service.create(
+        person_a = await service.create(
             tenant_key="edu_demo",
             entity_key="person",
             data={"key": unique_key, "name": "User A"},
             user_context={"role": "admin"},
         )
 
-        person_b = service.create(
+        person_b = await service.create(
             tenant_key="tenant_b",
             entity_key="person",
             data={"key": unique_key, "name": "User B"},
@@ -567,13 +586,13 @@ class TestMultiTenancy:
         assert person_a["tenantKey"] != person_b["tenantKey"]
 
         # Obtener de cada tenant
-        retrieved_a = service.get(
+        retrieved_a = await service.get(
             tenant_key="edu_demo",
             entity_key="person",
             key=unique_key,
             user_context={"role": "admin"},
         )
-        retrieved_b = service.get(
+        retrieved_b = await service.get(
             tenant_key="tenant_b",
             entity_key="person",
             key=unique_key,

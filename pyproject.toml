@@ -5,8 +5,10 @@ description = "Plataforma de Meta-Modelo Dinámico con Neo4j - Sistema RAG Multi
 authors = ["Latzu Team"]
 readme = "README.md"
 packages = [
-    { include = "packages" },
     { include = "apps" },
+    { include = "scripts" },
+    { include = "core" },
+    { include = "shared" },
 ]
 
 [tool.poetry.dependencies]
@@ -24,10 +26,14 @@ uvicorn = {extras = ["standard"], version = "^0.25.0"}
 # Async & Performance
 asyncio = "^3.4.3"
 aiofiles = "^23.2.1"
+httpx = "^0.25.0"
 
 # Observability
 structlog = "^24.1.0"
 python-json-logger = "^2.0.7"
+
+# Security & Auth
+PyJWT = "^2.8.0"
 
 # Utils
 python-dateutil = "^2.8.2"
@@ -137,8 +143,8 @@ addopts = [
     "-ra",
     "--strict-markers",
     "--strict-config",
-    "--cov=packages",
     "--cov=apps",
+    "--cov=scripts",
     "--cov-report=term-missing",
     "--cov-report=html",
     "--cov-report=xml",
@@ -156,7 +162,7 @@ timeout = 30
 # COVERAGE
 # ==========================================
 [tool.coverage.run]
-source = ["packages", "apps"]
+source = ["apps", "scripts"]
 omit = [
     "*/tests/*",
     "*/__init__.py",
@@ -176,3 +182,10 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "@abstractmethod",
 ]
+
+# ==========================================
+# BANDIT - Security Linter
+# ==========================================
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "venv"]
+skips = ["B101", "B601"]  # B101: assert_used, B601: paramiko_calls

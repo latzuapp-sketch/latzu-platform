@@ -6,9 +6,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from packages.core.db.exceptions import PermissionDeniedError, ValidationError
-from packages.core.services.dynamic_entity import get_dynamic_entity_service
-from packages.shared.logging import get_logger
+from core.db.exceptions import PermissionDeniedError, ValidationError
+from core.services.dynamic_entity import get_dynamic_entity_service
+from shared.logging import get_logger
 
 log = get_logger(__name__)
 

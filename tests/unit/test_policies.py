@@ -4,8 +4,8 @@ Unit tests for policy evaluation system.
 
 import pytest
 
-from packages.core.db import InvalidPolicyError
-from packages.core.services.policies import evaluate_policy, get_common_policy
+from core.db.exceptions import InvalidPolicyError
+from core.services.policies import evaluate_policy, get_common_policy
 
 
 @pytest.mark.unit

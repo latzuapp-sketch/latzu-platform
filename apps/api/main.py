@@ -8,9 +8,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 # Import routers
-from apps.api.routers import dynamic, relationships, schema
-from packages.shared.config import get_settings
-from packages.shared.logging import setup_logging
+from apps.api.routers import auth, dynamic, relationships, schema
+from shared.config import get_settings
+from shared.logging import setup_logging
 
 # Initialize logging
 setup_logging()
@@ -37,6 +37,7 @@ app.add_middleware(
 )
 
 # Include routers
+app.include_router(auth.router, tags=["Authentication"])
 app.include_router(dynamic.router, tags=["Dynamic CRUD"])
 app.include_router(schema.router, tags=["Schema"])
 app.include_router(relationships.router, tags=["Relationships"])

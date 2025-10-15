@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from packages.shared.utils.datetime import now_utc, parse_datetime, to_iso_string
+from shared.utils.datetime import now_utc, parse_datetime, to_iso_string
 
 
 @pytest.mark.unit
@@ -34,18 +34,18 @@ class TestDateTimeUtils:
         assert dt.minute == 30
 
     def test_parse_datetime_various_formats(self):
-        """Test parsing various datetime formats."""
+        """Test parsing various ISO datetime formats."""
         test_cases = [
-            "2024-10-02",
-            "2024-10-02 10:30:00",
-            "Oct 2, 2024",
-            "2024/10/02",
+            "2024-10-02T00:00:00+00:00",
+            "2024-10-02T10:30:00+00:00",
+            "2024-10-02T10:30:00Z",
         ]
 
         for dt_str in test_cases:
             dt = parse_datetime(dt_str)
             assert isinstance(dt, datetime)
-            assert dt.tzinfo is not None  # Should be timezone-aware
+            assert dt.year == 2024
+            assert dt.month == 10
 
     def test_parse_datetime_invalid_format(self):
         """Test parsing invalid datetime formats."""

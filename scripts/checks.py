@@ -8,9 +8,9 @@ Verifies database connectivity, indexes, and data integrity.
 import sys
 from typing import Any
 
-from packages.core.db import close_driver, get_driver, verify_connectivity
-from packages.shared.config import get_settings
-from packages.shared.logging import get_logger, setup_logging
+from core.db import close_driver, get_driver, verify_connectivity
+from shared.config import get_settings
+from shared.logging import get_logger, setup_logging
 
 setup_logging()
 log = get_logger(__name__)

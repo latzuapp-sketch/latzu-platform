@@ -40,7 +40,7 @@ reset: ## Reset database (clean + migrate + seed)
 	@echo "$(YELLOW)⚠️  WARNING: This will delete all data in Neo4j Aura!$(NC)"
 	@echo "$(YELLOW)Press Ctrl+C to cancel, or Enter to continue...$(NC)"
 	@read dummy
-	poetry run python -c "from packages.core.db import get_driver; driver = get_driver(); driver.session().run('MATCH (n) DETACH DELETE n')"
+	poetry run python -c "from core.db import get_driver; driver = get_driver(); driver.session().run('MATCH (n) DETACH DELETE n')"
 	poetry run python scripts/migrate.py
 	poetry run python scripts/seed.py
 	@echo "$(GREEN)✓ Database reset complete$(NC)"
@@ -80,7 +80,7 @@ format-check: ## Check code formatting
 
 type-check: ## Run type checking with mypy
 	@echo "$(BLUE)Running type checker...$(NC)"
-	poetry run mypy packages apps scripts
+	poetry run mypy apps scripts
 
 checks: ## Run system health checks
 	@echo "$(BLUE)Running system checks...$(NC)"

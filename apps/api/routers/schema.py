@@ -6,8 +6,8 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
-from packages.core.services.meta_schema import get_meta_schema_service
-from packages.shared.logging import get_logger
+from core.services.meta_schema import get_meta_schema_service
+from shared.logging import get_logger
 
 log = get_logger(__name__)
 

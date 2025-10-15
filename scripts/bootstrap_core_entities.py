@@ -9,9 +9,9 @@ Después de esto, pueden usarse tanto con los services legacy como con el sistem
 import json
 import sys
 
-from packages.core.db import close_driver, get_driver
-from packages.shared.config import get_settings
-from packages.shared.logging import get_logger, setup_logging
+from core.db import close_driver, get_driver
+from shared.config import get_settings
+from shared.logging import get_logger, setup_logging
 
 setup_logging()
 log = get_logger(__name__)
@@ -360,8 +360,19 @@ def main():
 
             log.info(f"Found {len(tenants)} tenant(s): {', '.join(tenants)}")
 
-            # Crear EntityDef para cada tenant
+            # Crear EntityDef para cada tenant (skip if already exists)
             for tenant_key in tenants:
+                # Check if already bootstrapped for this tenant
+                check_result = session.run(
+                    "MATCH (e:EntityDef {tenantKey: $tenant_key, key: 'person'}) RETURN count(e) as count",
+                    tenant_key=tenant_key,
+                )
+                already_exists = check_result.single()["count"] > 0
+
+                if already_exists:
+                    log.info(f"✓ Tenant '{tenant_key}' already bootstrapped (skipping)")
+                    continue
+
                 log.info(f"\n--- Bootstrapping tenant: {tenant_key} ---")
 
                 for entity_key, entity_def in CORE_ENTITIES.items():

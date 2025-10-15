@@ -4,14 +4,9 @@ Demo de Integración - Sistema 100% Dinámico
 Demuestra el uso completo del sistema data-driven con Neo4j.
 """
 
-from packages.core.services import (
-    create_context,
-    create_person,
-    get_dynamic_entity_service,
-    get_dynamic_relationship_service,
-    record_event,
-)
-from packages.shared.logging import get_logger, setup_logging
+from core.services.dynamic_entity import get_dynamic_entity_service
+from core.services.dynamic_relationship import get_dynamic_relationship_service
+from shared.logging import get_logger, setup_logging
 
 setup_logging()
 log = get_logger(__name__)
