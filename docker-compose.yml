@@ -1,6 +1,20 @@
 version: '3.8'
 
+# ================================================================================
+# IMPORTANT: Using Neo4j Aura (Cloud)?
+# ================================================================================
+# If you're using Neo4j Aura, you DON'T need the neo4j service below.
+# Instead:
+#   1. Use docker-compose.cloud.yml: docker-compose -f docker-compose.cloud.yml up
+#   2. Or just run your app locally: uvicorn apps.api.main:app --reload
+#   3. Configure .env with your Aura credentials (neo4j+s://...)
+#
+# See NEO4J_AURA_SETUP.md for details
+# ================================================================================
+
 services:
+  # OPTIONAL: Neo4j (Only for LOCAL development)
+  # Comment out if using Neo4j Aura
   neo4j:
     image: neo4j:5.15-community
     container_name: latzu_neo4j

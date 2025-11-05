@@ -24,9 +24,11 @@ class DynamicRelationshipService:
         to_entity_key: str,
         to_key: str,
         properties: dict[str, Any] | None = None,
+        user_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Create a relationship between two entities."""
         properties = properties or {}
+        user_context = user_context or {}
 
         # Serialize JSON/dict properties to strings
         serialized_props = {}
@@ -78,14 +80,27 @@ class DynamicRelationshipService:
         entity_key: str,
         key: str,
         direction: str = "both",
+        rel_type: str | None = None,
+        user_context: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Get all relationships for an entity."""
+        user_context = user_context or {}
+
         if direction == "outgoing":
-            pattern = "(n)-[r]->()"
+            if rel_type:
+                pattern = f"(n)-[r:{rel_type}]->()"
+            else:
+                pattern = "(n)-[r]->()"
         elif direction == "incoming":
-            pattern = "(n)<-[r]-()"
+            if rel_type:
+                pattern = f"(n)<-[r:{rel_type}]-()"
+            else:
+                pattern = "(n)<-[r]-()"
         else:
-            pattern = "(n)-[r]-()"
+            if rel_type:
+                pattern = f"(n)-[r:{rel_type}]-()"
+            else:
+                pattern = "(n)-[r]-()"
 
         query = f"""
         MATCH (n {{tenantKey: $tenant_key, entityKey: $entity_key, key: $key}})
@@ -111,8 +126,10 @@ class DynamicRelationshipService:
         rel_type: str,
         to_entity_key: str,
         to_key: str,
+        user_context: dict[str, Any] | None = None,
     ) -> bool:
         """Remove a relationship between two entities."""
+        user_context = user_context or {}
         query = f"""
         MATCH (from {{tenantKey: $tenant_key, entityKey: $from_entity_key, key: $from_key}})
               -[r:{rel_type}]->
@@ -141,8 +158,10 @@ class DynamicRelationshipService:
         key: str,
         rel_type: str,
         direction: str = "outgoing",
+        user_context: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Get entities related to this entity."""
+        user_context = user_context or {}
         if direction == "outgoing":
             pattern = f"(n)-[r:{rel_type}]->(related)"
         elif direction == "incoming":

@@ -60,6 +60,44 @@ class Settings(BaseSettings):
     enable_ai_search: bool = False
     enable_workflow_engine: bool = False
 
+    # AI Core Configuration
+    enable_ai_core: bool = True
+    ai_model_provider: str = Field(default="gemini", alias="AI_MODEL_PROVIDER")  # gemini, openai, anthropic, vertex, local
+    ai_model_name: str = Field(default="gemini-2.0-flash-001", alias="AI_MODEL_NAME")
+    ai_api_key: str = Field(default="", alias="AI_API_KEY")
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")  # SIMPLE: Solo API key
+    vertex_ai_api_key: str = Field(default="", alias="VERTEX_AI_API_KEY")  # Alternativa con project
+    ai_temperature: float = 0.7
+    ai_max_tokens: int = 8000
+    enable_ai_auto_optimization: bool = True
+
+    # Data Pipeline Configuration
+    enable_data_pipeline: bool = Field(default=False, alias="ENABLE_DATA_PIPELINE")
+
+    # Pulsar Configuration
+    pulsar_url: str = Field(default="pulsar://localhost:6650", alias="PULSAR_URL")
+    pulsar_admin_url: str = Field(default="http://localhost:8080", alias="PULSAR_ADMIN_URL")
+
+    # S3/MinIO Configuration (for Data Lake)
+    s3_endpoint: str = Field(default="http://localhost:9000", alias="S3_ENDPOINT")  # MinIO local o AWS endpoint
+    s3_bucket: str = Field(default="latzu-data-lake", alias="S3_BUCKET")
+    s3_region: str = Field(default="us-east-1", alias="AWS_REGION")
+
+    # AWS Credentials (para producción)
+    aws_access_key_id: str = Field(default="", alias="AWS_ACCESS_KEY_ID")
+    aws_secret_access_key: str = Field(default="", alias="AWS_SECRET_ACCESS_KEY")
+    aws_session_token: str = Field(default="", alias="AWS_SESSION_TOKEN")  # Opcional, para temporary credentials
+
+    # MinIO Credentials (para desarrollo local)
+    minio_access_key: str = Field(default="minioadmin", alias="MINIO_ACCESS_KEY")
+    minio_secret_key: str = Field(default="minioadmin", alias="MINIO_SECRET_KEY")
+
+    # Use AWS S3 or local MinIO
+    use_aws_s3: bool = Field(default=False, alias="USE_AWS_S3")  # True para AWS S3, False para MinIO local
+
+    # Redis Configuration (for Celery)
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+
     # Google OAuth
     google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
     google_client_secret: str = Field(default="", alias="GOOGLE_CLIENT_SECRET")

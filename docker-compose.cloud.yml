@@ -1,0 +1,68 @@
+version: '3.8'
+
+# Docker Compose for Latzu Platform with Neo4j Aura (Cloud)
+# This configuration assumes you're using Neo4j Aura and don't need a local Neo4j instance
+#
+# Usage:
+#   docker-compose -f docker-compose.cloud.yml up -d
+#
+# Prerequisites:
+#   - Neo4j Aura instance configured in .env
+#   - NEO4J_URI should start with neo4j+s:// for Aura
+
+services:
+  # API Service (Optional - if you want to run API in Docker)
+  # Uncomment if needed
+  # api:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: latzu_api
+  #   ports:
+  #     - "8000:8000"
+  #   env_file:
+  #     - .env
+  #   volumes:
+  #     - .:/app
+  #   command: uvicorn apps.api.main:app --host 0.0.0.0 --port 8000 --reload
+  #   networks:
+  #     - latzu_network
+  #   restart: unless-stopped
+
+  # MinIO (Optional - for local S3-compatible storage)
+  # Uncomment if you want local object storage
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: latzu_minio
+  #   ports:
+  #     - "9000:9000"  # API
+  #     - "9001:9001"  # Console
+  #   environment:
+  #     MINIO_ROOT_USER: minioadmin
+  #     MINIO_ROOT_PASSWORD: minioadmin
+  #   command: server /data --console-address ":9001"
+  #   volumes:
+  #     - minio_data:/data
+  #   networks:
+  #     - latzu_network
+  #   restart: unless-stopped
+
+# volumes:
+#   minio_data:
+#     driver: local
+
+networks:
+  latzu_network:
+    driver: bridge
+
+# Note: This docker-compose file is minimal because you're using cloud services
+# (Neo4j Aura, potentially AWS S3, etc.)
+#
+# To run the API locally without Docker:
+#   1. Set up .env with your Aura credentials
+#   2. Run: uvicorn apps.api.main:app --reload
+#
+# To connect to Neo4j Aura from your local machine:
+#   1. Make sure NEO4J_URI in .env is: neo4j+s://your-instance.databases.neo4j.io
+#   2. Use the password from Neo4j Aura console
+#   3. The connection will be encrypted (TLS/SSL)

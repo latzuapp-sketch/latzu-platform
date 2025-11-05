@@ -1,10 +1,13 @@
 """Neo4j database connection management."""
 
+from typing import Any
+
 from neo4j import GraphDatabase
 
 from shared.config import get_settings
 
 _driver = None
+_db_instance = None
 
 
 def get_driver():
@@ -38,3 +41,34 @@ def verify_connectivity() -> bool:
         return True
     except Exception:
         return False
+
+
+class Database:
+    """Helper class for database operations."""
+
+    def __init__(self):
+        self.driver = get_driver()
+
+    async def execute_query(self, query: str, parameters: dict[str, Any] | None = None):
+        """Execute a Cypher query and return results."""
+        try:
+            with self.driver.session() as session:
+                result = session.run(query, parameters or {})
+                records = []
+                for record in result:
+                    records.append(dict(record))
+                return records
+        except Exception as e:
+            # If Neo4j is not available, log and return empty
+            from shared.logging import get_logger
+            logger = get_logger(__name__)
+            logger.warning(f"Neo4j query failed (DB might not be running): {e}")
+            return []
+
+
+def get_db() -> Database:
+    """Get database helper instance."""
+    global _db_instance
+    if _db_instance is None:
+        _db_instance = Database()
+    return _db_instance

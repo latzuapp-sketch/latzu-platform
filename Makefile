@@ -1,4 +1,4 @@
-.PHONY: help install dev-install up down migrate seed test lint format clean checks
+.PHONY: help install dev-install setup up down migrate seed test lint format clean checks
 
 # Colors for output
 BLUE := \033[0;34m
@@ -11,6 +11,14 @@ help: ## Show this help message
 	@echo "$(BLUE)Latzu Platform - Available Commands$(NC)"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-15s$(NC) %s\n", $$1, $$2}'
+
+setup: dev-install ## Complete first-time setup (install deps + create .env)
+	@echo "$(GREEN)✓ Setup complete!$(NC)"
+	@echo "$(YELLOW)⚠️  IMPORTANT: Edit .env file with your Neo4j credentials$(NC)"
+	@echo "$(BLUE)Then run:$(NC)"
+	@echo "  $(GREEN)1.$(NC) make migrate"
+	@echo "  $(GREEN)2.$(NC) poetry run python scripts/bootstrap_core_entities.py"
+	@echo "  $(GREEN)3.$(NC) make api"
 
 install: ## Install production dependencies
 	@echo "$(BLUE)Installing dependencies...$(NC)"
@@ -32,17 +40,17 @@ migrate: ## Run database migrations
 	@echo "$(BLUE)Running migrations...$(NC)"
 	poetry run python scripts/migrate.py
 
-seed: ## Seed development data
-	@echo "$(BLUE)Seeding development data...$(NC)"
-	poetry run python scripts/seed.py
+seed: ## Bootstrap core entities (Person, Context, Event)
+	@echo "$(BLUE)Bootstrapping core entities...$(NC)"
+	poetry run python scripts/bootstrap_core_entities.py
 
-reset: ## Reset database (clean + migrate + seed)
+reset: ## Reset database (clean + migrate + bootstrap)
 	@echo "$(YELLOW)⚠️  WARNING: This will delete all data in Neo4j Aura!$(NC)"
 	@echo "$(YELLOW)Press Ctrl+C to cancel, or Enter to continue...$(NC)"
 	@read dummy
 	poetry run python -c "from core.db import get_driver; driver = get_driver(); driver.session().run('MATCH (n) DETACH DELETE n')"
 	poetry run python scripts/migrate.py
-	poetry run python scripts/seed.py
+	poetry run python scripts/bootstrap_core_entities.py
 	@echo "$(GREEN)✓ Database reset complete$(NC)"
 
 test: ## Run all tests
@@ -100,14 +108,39 @@ clean: ## Clean generated files
 	rm -rf dist/ build/ htmlcov/ .coverage
 	@echo "$(GREEN)✓ Clean complete$(NC)"
 
-dev: migrate seed ## Start development environment
+dev: migrate bootstrap ## Start development environment
 	@echo "$(GREEN)✓ Development environment ready!$(NC)"
 	@echo "$(BLUE)Using Neo4j Aura (cloud)$(NC)"
 	@echo "$(BLUE)Run 'make api' to start FastAPI server$(NC)"
 
-api: ## Start FastAPI development server (E2)
+bootstrap: ## Bootstrap core entities (alias for seed)
+	@echo "$(BLUE)Bootstrapping core entities...$(NC)"
+	poetry run python scripts/bootstrap_core_entities.py
+
+api: ## Start FastAPI development server
 	@echo "$(BLUE)Starting FastAPI server...$(NC)"
+	@echo "$(GREEN)API will be available at:$(NC)"
+	@echo "  $(BLUE)http://localhost:8000$(NC) - API Root"
+	@echo "  $(BLUE)http://localhost:8000/docs$(NC) - Swagger UI"
+	@echo "  $(BLUE)http://localhost:8000/health$(NC) - Health Check"
 	poetry run uvicorn apps.api.main:app --reload --host 0.0.0.0 --port 8000
+
+run: ## Complete setup and run API (first-time use)
+	@echo "$(BLUE)Checking dependencies...$(NC)"
+	@which poetry > /dev/null || (echo "$(RED)Poetry not installed! Install with: curl -sSL https://install.python-poetry.org | python3 -$(NC)" && exit 1)
+	@echo "$(GREEN)✓ Poetry found$(NC)"
+	@if [ ! -d ".venv" ] && [ ! -d "$$HOME/.cache/pypoetry/virtualenvs" ]; then \
+		echo "$(YELLOW)Installing dependencies...$(NC)"; \
+		poetry install; \
+	fi
+	@echo "$(GREEN)✓ Dependencies ready$(NC)"
+	@echo "$(BLUE)Running migrations...$(NC)"
+	@poetry run python scripts/migrate.py || true
+	@echo "$(BLUE)Bootstrapping core entities...$(NC)"
+	@poetry run python scripts/bootstrap_core_entities.py || true
+	@echo "$(GREEN)✓ Database ready$(NC)"
+	@echo ""
+	@$(MAKE) api
 
 shell: ## Open IPython shell with context
 	@echo "$(BLUE)Opening IPython shell...$(NC)"

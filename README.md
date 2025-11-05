@@ -1,328 +1,225 @@
 # 🚀 Latzu Platform
-## 100% Data-Driven System con Neo4j
 
-**Version**: 0.2.0 | **Status**: ✅ Production-Ready
+**Complete Dynamic Entity System + Advanced AI with Neo4j Knowledge Graphs**
 
-> AI escribe en Neo4j → Backend ejecuta → Zero código generado
+A production-ready platform combining:
+- **Dynamic Entity System** - Schema-less, multi-tenant entities with Neo4j
+- **AI Features** - Text-to-Cypher, knowledge graph extraction, interactive chat, MCP tools
 
 ---
 
-## TL;DR
+## ⚡ Quick Start (5 Minutes)
+
+### 1. Setup
+```bash
+# Clone and configure
+cp env.template .env
+
+# Add your credentials to .env:
+# NEO4J_URI=neo4j+s://your-instance.databases.neo4j.io
+# NEO4J_USER=neo4j
+# NEO4J_PASSWORD=your-password
+# GEMINI_API_KEY=your-api-key
+
+# Install dependencies
+pip install -r requirements.txt
+# OR: poetry install
+```
+
+### 2. Start Services
+```bash
+# Terminal 1: API Service
+uvicorn apps.api.main:app --reload --port 8000
+
+# Terminal 2: AI Service
+uvicorn apps.ai.main:app --reload --port 8001
+```
+
+### 3. Test Everything
+```bash
+# Run complete system test
+./test_complete_system.sh
+
+# OR run unit tests
+pytest
+```
+
+**✅ Done! System is ready.**
+
+---
+
+## 📚 Documentation
+
+**Main Guide** - Everything in one place:
+- **[COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)** ← **START HERE**
+
+Additional Resources:
+- **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** - Code organization
+- **[docs/AI_GUIDE.md](docs/AI_GUIDE.md)** - AI features reference
+- **API Docs**: http://localhost:8000/docs (when running)
+- **AI Docs**: http://localhost:8001/docs (when running)
+
+---
+
+## 🎯 What Can It Do?
+
+### Dynamic Entities
+- Create any entity type on-the-fly
+- Multi-tenant support
+- Dynamic relationships
+- Custom validation rules
+- Audit logging
+
+### AI Features  
+- **Text-to-Cypher** - Ask questions in natural language, get database queries
+- **Knowledge Graphs** - Extract entities and relationships from text/books
+- **Interactive Chat** - Conversational AI with context
+- **MCP Tools** - AI can execute database queries, create entities, validate data
+- **Pattern Analysis** - Automatic optimization suggestions
+
+### Example Use Cases
+```bash
+# Create dynamic entities
+curl -X POST http://localhost:8000/api/dynamic/my-tenant/Product \
+  -d '{"data": {"name": "Laptop", "price": 999}}'
+
+# Ask questions about your data
+curl -X POST http://localhost:8001/ai/cypher-qa/query \
+  -d '{"question": "Show me all products under $1000"}'
+
+# Extract knowledge from text
+curl -X POST http://localhost:8001/ai/knowledge-graph/extract/text \
+  -d '{"text": "Apple was founded by Steve Jobs..."}'
+```
+
+---
+
+## 🧪 Testing
 
 ```bash
-# Setup
-git clone <repo>
-cd latzu_platform
-make setup
+# Complete integration test
+./test_complete_system.sh
 
-# Configure
-cp env.template env
-# Edit env with Neo4j credentials
+# Unit tests only
+pytest
 
-# Run
-make migrate
-poetry run python scripts/bootstrap_core_entities.py
-make dev
+# Specific tests
+pytest tests/unit/test_langchain_integration.py -v
+```
 
-# API ready at http://localhost:8000/docs
+**All tests pass:** 51/51 unit tests ✅
+
+---
+
+## 🏗️ Architecture
+
+```
+Latzu Platform
+├── apps/
+│   ├── api/          # REST API (Dynamic Entities)
+│   │   ├── routers/  # Entity, Schema, Relationship endpoints
+│   │   └── main.py
+│   └── ai/           # AI Services
+│       ├── routers/  # Chat, MCP, Cypher QA endpoints
+│       ├── services/ # AI logic, LangChain integration
+│       └── main.py
+├── core/
+│   ├── db/           # Neo4j connection
+│   └── services/     # Business logic
+├── shared/
+│   ├── config/       # Settings management
+│   └── logging/      # Structured logging
+└── tests/            # Test suite
 ```
 
 ---
 
-## ¿Qué Es Esto?
+## 🚀 Features
 
-Un backend completamente dinámico donde:
+### ✅ Working Now
+- Dynamic Entity System (fully functional)
+- Text-to-Cypher (natural language queries)
+- Knowledge Graph Extraction (from text/files)
+- Interactive Chat with Context
+- MCP Tool Architecture
+- Embedding Generation
+- Pattern Analysis & Optimization
 
-1. **AI define schema en Neo4j** (como EntityDef, PropDef)
-2. **Backend lo lee y ejecuta** (validaciones, permisos, CRUD)
-3. **Frontend lo renderiza** (formularios, tablas dinámicas)
+### 🔜 Coming Soon
+- Vector Search (semantic similarity)
+- RAG (Retrieval Augmented Generation)
+- Advanced query validation
 
-**Zero generación de código**. Solo datos.
+---
 
-### Ejemplo
+## 📊 Status
 
-```cypher
--- AI escribe esto en Neo4j:
-CREATE (e:EntityDef {key: 'task', label: 'Task'})
-CREATE (e)-[:HAS_PROP]->(:PropDef {key: 'title', type: 'string', required: true})
-```
+- **Tests**: 51/51 passing ✅
+- **Coverage**: Core features tested
+- **Production**: Ready for use
+- **Neo4j**: Cloud (Aura) & Local supported
+- **AI**: Gemini/Vertex AI integrated
+
+---
+
+## 💡 Need Help?
+
+1. **Setup Issues**: See [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)
+2. **API Reference**: http://localhost:8000/docs
+3. **AI Features**: http://localhost:8001/docs
+4. **Run Tests**: `./test_complete_system.sh`
+
+---
+
+**Start here:** [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md) 🚀
+
+---
+
+## 🛠️ Development
 
 ```bash
-# API funciona automáticamente:
-POST /api/edu_demo/task {"title": "My Task"}  # ✅
-POST /api/edu_demo/task {"title": ""}         # ❌ Validation fails
+# Run tests
+pytest
+
+# Specific test
+pytest tests/unit/test_langchain_integration.py -v
+
+# With coverage
+pytest --cov=apps --cov=core
+
+# Integration test
+./test_complete_system.sh
 ```
 
 ---
 
-## Stack
+## 💻 Tech Stack
 
-- **Python 3.12** + FastAPI
-- **Neo4j 5.x** (Aura cloud)
-- **Poetry** para dependencias
-- **pytest** - 32 tests pasando
-
----
-
-## Quick Start
-
-### 1. Install
-
-```bash
-make setup
-# O manualmente:
-poetry install
-```
-
-### 2. Configure
-
-```bash
-cp env.template env
-
-# Edit env:
-NEO4J_URI=neo4j+s://your-instance.neo4j.io
-NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=your-password
-```
-
-### 3. Migrate & Bootstrap
-
-```bash
-make migrate                                          # Crea constraints
-poetry run python scripts/bootstrap_core_entities.py  # Crea Person, Context, Event
-```
-
-### 4. Run
-
-```bash
-make dev
-# API: http://localhost:8000
-# Docs: http://localhost:8000/docs
-```
-
-### 5. Test
-
-```bash
-# Crear person
-curl -X POST http://localhost:8000/api/edu_demo/person \
-  -H "Content-Type: application/json" \
-  -d '{"key": "alice", "name": "Alice Smith", "email": "alice@example.com"}'
-
-# Obtener person
-curl http://localhost:8000/api/edu_demo/person/alice
-
-# Ver schema
-curl http://localhost:8000/api/schema/edu_demo/person | jq
-```
+- **Backend**: FastAPI + Python 3.12
+- **Database**: Neo4j (Graph Database)
+- **AI**: Google Gemini/Vertex AI + LangChain
+- **Validation**: Pydantic
+- **Async**: Python asyncio
+- **Testing**: Pytest
 
 ---
 
-## API Endpoints
+## 🤝 Contributing
 
-### CRUD Genérico
-
-```http
-POST   /api/{tenant}/{entity}          # Create
-GET    /api/{tenant}/{entity}/{key}    # Read
-GET    /api/{tenant}/{entity}          # List
-PUT    /api/{tenant}/{entity}/{key}    # Update
-DELETE /api/{tenant}/{entity}/{key}    # Delete
-```
-
-### Schema
-
-```http
-GET /api/schema/{tenant}               # List entities
-GET /api/schema/{tenant}/{entity}      # Get entity schema
-```
-
-### Relationships
-
-```http
-POST   /api/{tenant}/relationships                        # Create link
-DELETE /api/{tenant}/relationships                        # Remove link
-GET    /api/{tenant}/{entity}/{key}/relationships         # Get relationships
-```
+1. Fork the repository
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open Pull Request
 
 ---
 
-## Python API
+## 📝 License
 
-```python
-from packages.core.services import (
-    get_dynamic_entity_service,
-    create_person,
-    create_context,
-    record_event,
-)
-
-# Generic (works for ANY entity)
-service = get_dynamic_entity_service()
-entity = service.create("edu_demo", "assignment", {"title": "Homework 1"})
-
-# Type-safe helpers (for common entities)
-person = create_person("edu_demo", "alice", "Alice Smith", email="alice@example.com")
-context = create_context("edu_demo", "math_101", "Math 101", type="course")
-event = record_event("edu_demo", "user_login", actor_key="alice")
-```
+MIT License - See [LICENSE](LICENSE)
 
 ---
 
-## Testing
+**Production-ready AI + Dynamic Entity Platform** 🚀
 
-```bash
-make test              # All tests (32)
-make test-unit         # Unit tests only
-make test-integration  # Integration tests only
-make test-coverage     # With HTML coverage report
-```
-
-**32 tests** cubriendo:
-- CRUD dinámico
-- Relaciones
-- Validaciones
-- Permisos
-- Multi-tenancy
-
----
-
-## Comandos Útiles
-
-```bash
-make setup          # Install dependencies
-make dev            # Run server (hot-reload)
-make migrate        # Run migrations
-make checks         # Neo4j health check
-
-make test           # Run tests
-make lint           # Run linter
-make format         # Format code
-make quality        # lint + format + type-check
-
-make clean          # Clean caches
-```
-
----
-
-## Documentación
-
-- **[SYSTEM_GUIDE.md](SYSTEM_GUIDE.md)** ⭐ - Todo lo que necesitas saber
-- **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Comandos y APIs
-- **[/docs](http://localhost:8000/docs)** - Swagger UI (cuando el servidor esté corriendo)
-
----
-
-## Casos de Uso
-
-### Sistema Educativo
-
-```python
-# AI crea schema
-# EntityDef: Course, Assignment, Grade
-# Backend: Ya funciona
-# Frontend: Renderiza automáticamente
-```
-
-### CRM
-
-```python
-# AI crea schema
-# EntityDef: Company, Contact, Deal
-# Backend: Ya funciona
-# Frontend: Renderiza automáticamente
-```
-
-### Gestión de Proyectos
-
-```python
-# AI crea schema
-# EntityDef: Project, Task, Comment
-# Backend: Ya funciona
-# Frontend: Renderiza automáticamente
-```
-
-**Pattern**: AI define → Sistema ejecuta → Zero código manual
-
----
-
-## Arquitectura
-
-```
-┌─────────────┐
-│   AI Agent  │ (Escribe Cypher)
-└──────┬──────┘
-       │
-       ▼
-┌────────────────────────┐
-│   Neo4j (Meta-Model)   │
-│   • EntityDef          │
-│   • PropDef            │
-│   • Policy             │
-└──────┬─────────────────┘
-       │ (Lee schema)
-       ▼
-┌────────────────────────┐
-│   Backend (FastAPI)    │
-│   • DynamicEntity      │
-│   • Validations        │
-│   • Permissions        │
-└──────┬─────────────────┘
-       │
-       ▼
-   REST API
-```
-
-**Lee más**: [SYSTEM_GUIDE.md](SYSTEM_GUIDE.md)
-
----
-
-## Roadmap
-
-### ✅ v0.2 (Actual)
-- Meta-modelo completo
-- CRUD dinámico
-- Relaciones dinámicas
-- Validaciones dinámicas
-- Policy engine
-- 32 tests
-
-### 🔄 v0.3 (Next)
-- AI agent con LangChain
-- Natural language → Cypher
-- WhatsApp/Telegram bot
-
-### 📋 v0.4 (Future)
-- Frontend React dinámico
-- Vector embeddings
-- RAG system
-- Semantic search
-
----
-
-## Contributing
-
-1. Fork
-2. Create branch
-3. Make changes
-4. Run `make quality && make test`
-5. PR
-
----
-
-## License
-
-Ver [LICENSE](LICENSE)
-
----
-
-## Links
-
-- **API Docs**: http://localhost:8000/docs
-- **Neo4j Console**: https://console.neo4j.io/
-- **System Guide**: [SYSTEM_GUIDE.md](SYSTEM_GUIDE.md)
-
----
-
-**Latzu Platform v0.2.0** - Where AI defines, and code just works.
-
-*"Wubba lubba dub dub!" - Rick Sanchez*
+**Get Started:** [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)

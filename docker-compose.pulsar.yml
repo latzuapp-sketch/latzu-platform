@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # Apache Pulsar Standalone (includes Broker + BookKeeper + ZooKeeper)
+  pulsar:
+    image: apachepulsar/pulsar:3.2.0
+    container_name: latzu-pulsar
+    hostname: pulsar
+    ports:
+      - "6650:6650" # Pulsar broker (binary protocol)
+      - "8080:8080" # Pulsar admin & HTTP
+    command: bin/pulsar standalone
+    volumes:
+      - pulsar-data:/pulsar/data
+      - pulsar-conf:/pulsar/conf
+    environment:
+      - PULSAR_MEM="-Xms512m -Xmx512m"
+      - PULSAR_GC="-XX:+UseG1GC"
+    networks:
+      - latzu-network
+    healthcheck:
+      test: [ "CMD", "bin/pulsar-admin", "brokers", "healthcheck" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Pulsar Manager (Web UI)
+  pulsar-manager:
+    image: apachepulsar/pulsar-manager:v0.4.0
+    container_name: latzu-pulsar-manager
+    ports:
+      - "9527:9527" # Pulsar Manager UI
+    depends_on:
+      - pulsar
+    environment:
+      - SPRING_CONFIGURATION_FILE=/pulsar-manager/pulsar-manager/application.properties
+      - REDIRECT_HOST=http://localhost
+      - REDIRECT_PORT=9527
+      - DRIVER_CLASS_NAME=org.postgresql.Driver
+      - URL=jdbc:postgresql://pulsar-manager-db:5432/pulsar_manager
+      - USERNAME=pulsar
+      - PASSWORD=pulsar
+    networks:
+      - latzu-network
+
+  # PostgreSQL for Pulsar Manager
+  pulsar-manager-db:
+    image: postgres:15-alpine
+    container_name: latzu-pulsar-manager-db
+    environment:
+      - POSTGRES_USER=pulsar
+      - POSTGRES_PASSWORD=pulsar
+      - POSTGRES_DB=pulsar_manager
+    volumes:
+      - pulsar-manager-data:/var/lib/postgresql/data
+    networks:
+      - latzu-network
+
+  # MinIO (S3-compatible storage)
+  minio:
+    image: minio/minio:latest
+    container_name: latzu-minio
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # MinIO Console
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio-data:/data
+    networks:
+      - latzu-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis (for Celery broker + caching)
+  redis:
+    image: redis:7-alpine
+    container_name: latzu-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - latzu-network
+    command: redis-server --appendonly yes
+
+volumes:
+  pulsar-data:
+  pulsar-conf:
+  pulsar-manager-data:
+  minio-data:
+  redis-data:
+
+
+networks:
+  latzu-network:
+    driver: bridge

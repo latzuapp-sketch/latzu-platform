@@ -12,6 +12,9 @@ from pathlib import Path
 from neo4j import GraphDatabase
 from pydantic_settings import BaseSettings
 
+# Setup basic logging
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
 
 # Simple settings
 class Settings(BaseSettings):
@@ -20,9 +23,11 @@ class Settings(BaseSettings):
     neo4j_password: str = "latzu_secure_password_2025"
     neo4j_database: str = "neo4j"
 
-    class Config:
-        env_file = ".env"
-        case_sensitive = False
+    model_config = {
+        "env_file": ".env",
+        "case_sensitive": False,
+        "extra": "ignore",  # Ignore extra fields from .env
+    }
 
 
 settings = Settings()
@@ -39,16 +44,28 @@ def get_migration_files() -> list[Path]:
     Returns:
         List of migration file paths, sorted by filename
     """
-    migrations_dir = Path("packages/graph/migrations")
+    # Try multiple possible locations
+    possible_dirs = [
+        Path("migrations"),
+        Path("scripts/migrations"),
+        Path("packages/graph/migrations"),
+    ]
 
-    if not migrations_dir.exists():
-        log.error("migrations_directory_not_found", path=str(migrations_dir))
+    migrations_dir = None
+    for d in possible_dirs:
+        if d.exists():
+            migrations_dir = d
+            break
+
+    if not migrations_dir:
+        # No migrations directory found - create basic constraints inline
+        log.info("No migrations directory found - will create basic constraints")
         return []
 
     # Get all .cql files
     files = sorted(migrations_dir.glob("*.cql"))
 
-    log.info("migrations_found", count=len(files))
+    log.info(f"Found {len(files)} migration files")
     return files
 
 
@@ -63,7 +80,7 @@ def execute_migration(file_path: Path) -> bool:
         bool: True if successful, False otherwise
     """
     try:
-        log.info("migration_executing", file=file_path.name)
+        log.info(f"Executing migration: {file_path.name}")
 
         # Read migration file
         with open(file_path) as f:
@@ -98,73 +115,78 @@ def execute_migration(file_path: Path) -> bool:
                     # Consume result to execute
                     summary = result.consume()
 
-                    log.debug(
-                        "statement_executed",
-                        file=file_path.name,
-                        statement_num=i + 1,
-                        counters=summary.counters,
-                    )
+                    log.debug(f"Statement {i+1} executed: {summary.counters}")
 
                 except Exception as e:
                     # Some statements might fail if already exists (idempotent)
                     # Log but continue
-                    log.warning(
-                        "statement_warning",
-                        file=file_path.name,
-                        statement_num=i + 1,
-                        error=str(e),
-                    )
+                    log.warning(f"Statement {i+1} warning: {str(e)}")
 
-        log.info("migration_completed", file=file_path.name)
+        log.info(f"Migration completed: {file_path.name}")
         return True
 
     except Exception as e:
-        log.error(
-            "migration_failed",
-            file=file_path.name,
-            error=str(e),
-            error_type=type(e).__name__,
-        )
+        log.error(f"Migration failed {file_path.name}: {str(e)}")
         return False
+
+
+def create_basic_constraints():
+    """Create basic database constraints."""
+    constraints = [
+        # Tenant constraints
+        "CREATE CONSTRAINT tenant_key IF NOT EXISTS FOR (t:Tenant) REQUIRE t.key IS UNIQUE",
+        # EntityDef constraints
+        "CREATE CONSTRAINT entity_def_tenant_key IF NOT EXISTS FOR (e:EntityDef) REQUIRE (e.tenantKey, e.key) IS UNIQUE",
+        # PropDef constraints
+        "CREATE CONSTRAINT prop_def_keys IF NOT EXISTS FOR (p:PropDef) REQUIRE (p.tenantKey, p.entityKey, p.key) IS UNIQUE",
+        # RelDef constraints
+        "CREATE CONSTRAINT rel_def_keys IF NOT EXISTS FOR (r:RelDef) REQUIRE (r.tenantKey, r.key) IS UNIQUE",
+    ]
+
+    log.info("Creating basic constraints...")
+    with driver.session(database=settings.neo4j_database) as session:
+        for constraint in constraints:
+            try:
+                session.run(constraint)
+                log.info("✓ Constraint created/verified")
+            except Exception as e:
+                # Constraint might already exist
+                log.debug(f"Constraint note: {e}")
+
+    log.info("✓ Basic constraints ready")
 
 
 def main():
     """Main migration execution."""
     try:
-        log.info("migration_starting")
+        log.info("Starting database migrations...")
 
         # Get migration files
         migration_files = get_migration_files()
 
         if not migration_files:
-            log.error("no_migrations_found")
-            sys.exit(1)
+            log.info("No migration files found - creating basic constraints")
+            create_basic_constraints()
+        else:
+            # Execute each migration
+            failed = []
+            for file_path in migration_files:
+                if not execute_migration(file_path):
+                    failed.append(file_path.name)
 
-        # Execute each migration
-        failed = []
-        for file_path in migration_files:
-            if not execute_migration(file_path):
-                failed.append(file_path.name)
+            if failed:
+                log.error(f"Migrations failed: {', '.join(failed)}")
+                sys.exit(1)
 
-        if failed:
-            log.error("migrations_failed", failed_files=failed)
-            sys.exit(1)
-
-        log.info(
-            "migrations_completed_successfully",
-            total=len(migration_files),
-        )
+        total = len(migration_files) if migration_files else 0
+        log.info(f"✅ Migrations completed successfully (total: {total})")
 
     except KeyboardInterrupt:
-        log.warning("migration_interrupted")
+        log.warning("Migration interrupted by user")
         sys.exit(130)
 
     except Exception as e:
-        log.error(
-            "migration_error",
-            error=str(e),
-            error_type=type(e).__name__,
-        )
+        log.error(f"Migration error: {str(e)} ({type(e).__name__})")
         sys.exit(1)
 
     finally:

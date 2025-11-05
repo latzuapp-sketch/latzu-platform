@@ -125,7 +125,7 @@ async def create_relationship(
     try:
         service = get_dynamic_relationship_service()
 
-        result = service.create_link(
+        result = await service.create_link(
             tenant_key=tenant_key,
             from_entity_key=data.fromEntity,
             from_key=data.fromKey,
@@ -184,7 +184,7 @@ async def delete_relationship(
     try:
         service = get_dynamic_relationship_service()
 
-        deleted = service.remove_link(
+        deleted = await service.remove_link(
             tenant_key=tenant_key,
             from_entity_key=data.fromEntity,
             from_key=data.fromKey,
@@ -254,7 +254,7 @@ async def get_entity_relationships(
     try:
         service = get_dynamic_relationship_service()
 
-        relationships = service.get_relationships(
+        relationships = await service.get_relationships(
             tenant_key=tenant_key,
             entity_key=entity_key,
             key=key,
@@ -314,7 +314,7 @@ async def get_related_entities(
     try:
         service = get_dynamic_relationship_service()
 
-        entities = service.get_related_entities(
+        entities = await service.get_related_entities(
             tenant_key=tenant_key,
             entity_key=entity_key,
             key=key,
