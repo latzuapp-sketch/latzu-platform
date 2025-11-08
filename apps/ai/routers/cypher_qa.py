@@ -7,7 +7,7 @@ using natural language questions.
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from apps.ai.services.query.cypher_qa_service import get_cypher_qa_service
 from shared.logging import get_logger
 
@@ -17,6 +17,7 @@ router = APIRouter(prefix="/ai/cypher-qa", tags=["Cypher QA"])
 
 
 # Request/Response models
+
 
 class QueryRequest(BaseModel):
     """Request to query a knowledge graph with natural language."""
@@ -28,25 +29,19 @@ class QueryRequest(BaseModel):
             "Who are the main characters?",
             "What are the key themes?",
             "Show me the timeline of events",
-            "What principles are related to leadership?"
-        ]
+            "What principles are related to leadership?",
+        ],
     )
-    graph_id: str = Field(
-        ...,
-        description="ID of the knowledge graph to query"
-    )
-    tenant_id: str = Field(
-        ...,
-        description="Tenant ID for data isolation"
-    )
-    additional_params: Optional[dict] = Field(
+    graph_id: str = Field(..., description="ID of the knowledge graph to query")
+    tenant_id: str = Field(..., description="Tenant ID for data isolation")
+    additional_params: dict | None = Field(
         None,
         description="Additional Cypher parameters (optional)",
         examples=[
             {"character_name": "Raskolnikov"},
             {"topic": "business"},
-            {"chapter_name": "chapter 3"}
-        ]
+            {"chapter_name": "chapter 3"},
+        ],
     )
 
 
@@ -55,19 +50,14 @@ class QueryResponse(BaseModel):
 
     question: str = Field(..., description="The original question")
     answer: str = Field(..., description="Natural language answer")
-    generated_cypher: Optional[str] = Field(
-        None,
-        description="Generated Cypher query (for debugging)"
-    )
+    generated_cypher: str | None = Field(None, description="Generated Cypher query (for debugging)")
     success: bool = Field(..., description="Whether query succeeded")
-    metadata: dict = Field(
-        default_factory=dict,
-        description="Additional metadata"
-    )
-    error: Optional[str] = Field(None, description="Error message if failed")
+    metadata: dict = Field(default_factory=dict, description="Additional metadata")
+    error: str | None = Field(None, description="Error message if failed")
 
 
 # Endpoints
+
 
 @router.post("/query", response_model=QueryResponse)
 async def query_graph_natural_language(request: QueryRequest):
@@ -130,17 +120,14 @@ async def query_graph_natural_language(request: QueryRequest):
             question=request.question,
             graph_id=request.graph_id,
             tenant_id=request.tenant_id,
-            additional_params=request.additional_params
+            additional_params=request.additional_params,
         )
 
         return QueryResponse(**result)
 
     except Exception as e:
         logger.error(f"Error in cypher-qa endpoint: {e}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to process query: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to process query: {str(e)}")
 
 
 @router.get("/health")
@@ -151,10 +138,7 @@ async def health_check():
     Returns service status and Neo4j schema information.
     """
     try:
-        from apps.ai.services.langchain_integration import (
-            get_neo4j_graph,
-            get_graph_schema_info
-        )
+        from apps.ai.services.langchain_integration import get_graph_schema_info, get_neo4j_graph
 
         # Test connection
         graph = get_neo4j_graph()
@@ -172,15 +156,11 @@ async def health_check():
                 "node_types": schema_info["node_count"],
                 "relationship_types": schema_info["relationship_count"],
                 "sample_nodes": schema_info["node_types"][:10],
-            }
+            },
         }
     except Exception as e:
         logger.error(f"Health check failed: {e}")
-        return {
-            "status": "unhealthy",
-            "service": "cypher_qa",
-            "error": str(e)
-        }
+        return {"status": "unhealthy", "service": "cypher_qa", "error": str(e)}
 
 
 @router.get("/examples")
@@ -203,14 +183,11 @@ async def get_query_examples():
         return {
             "examples": examples,
             "tip": "Replace placeholders like [Character] or [topic] with actual values",
-            "note": "Use additional_params to pass values like character names or topics"
+            "note": "Use additional_params to pass values like character names or topics",
         }
     except Exception as e:
         logger.error(f"Error getting examples: {e}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to get examples: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to get examples: {str(e)}")
 
 
 @router.get("/schema/{graph_id}")
@@ -226,10 +203,7 @@ async def get_graph_schema(graph_id: str, tenant_id: str):
         tenant_id: Tenant ID for isolation
     """
     try:
-        from apps.ai.services.langchain_integration import (
-            get_neo4j_graph,
-            get_graph_schema_info
-        )
+        from apps.ai.services.langchain_integration import get_graph_schema_info, get_neo4j_graph
         from core.db.connection import get_db
 
         # Get graph type
@@ -243,16 +217,10 @@ async def get_graph_schema(graph_id: str, tenant_id: str):
         LIMIT 1
         """
 
-        result = await db.execute_query(query, {
-            "graph_id": graph_id,
-            "tenant_id": tenant_id
-        })
+        result = await db.execute_query(query, {"graph_id": graph_id, "tenant_id": tenant_id})
 
         if not result:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Graph not found: {graph_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"Graph not found: {graph_id}")
 
         graph_type = result[0]["labels"][0] if result[0]["labels"] else "Unknown"
 
@@ -267,17 +235,14 @@ async def get_graph_schema(graph_id: str, tenant_id: str):
                 "node_types": schema_info["node_types"],
                 "relationship_types": schema_info["relationship_types"],
             },
-            "tips": _get_tips_for_graph_type(graph_type)
+            "tips": _get_tips_for_graph_type(graph_type),
         }
 
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error getting graph schema: {e}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to get schema: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to get schema: {str(e)}")
 
 
 def _get_tips_for_graph_type(graph_type: str) -> list[str]:
@@ -303,10 +268,11 @@ def _get_tips_for_graph_type(graph_type: str) -> list[str]:
         ],
     }
 
-    return tips.get(graph_type, [
-        "Ask about the main entities",
-        "Request relationships between items",
-        "Query by specific names or topics",
-    ])
-
-
+    return tips.get(
+        graph_type,
+        [
+            "Ask about the main entities",
+            "Request relationships between items",
+            "Query by specific names or topics",
+        ],
+    )

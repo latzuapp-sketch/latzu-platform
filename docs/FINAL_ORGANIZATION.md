@@ -316,4 +316,3 @@ apps/ai/tasks/enrichment_pipeline.py
 Everything is in the right place, nothing valuable was lost, and it's easy to navigate.
 
 **Next**: Run `./testing/test_puentes_grua_complete.sh` to verify everything still works! ✅
-

@@ -12,4 +12,3 @@ echo ""
 cd "$(dirname "$0")"
 
 python3.12 examples/interactive_demo.py
-

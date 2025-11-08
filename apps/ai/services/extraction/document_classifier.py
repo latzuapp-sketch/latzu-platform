@@ -1,8 +1,5 @@
 """Intelligent document classification service."""
 
-import json
-from typing import Optional
-
 from apps.ai.models.document_types import (
     DocumentClassification,
     DocumentType,
@@ -20,7 +17,9 @@ class DocumentClassifierService:
     def __init__(self):
         self.vertex_client = get_vertex_client()
 
-    async def classify_document(self, text: str, title: Optional[str] = None) -> DocumentClassification:
+    async def classify_document(
+        self, text: str, title: str | None = None
+    ) -> DocumentClassification:
         """
         Classify a document to determine its type and best extraction strategy.
 
@@ -29,7 +28,7 @@ class DocumentClassifierService:
         """
         # Take a sample for classification (first 2000 words)
         words = text.split()
-        sample = ' '.join(words[:2000])
+        sample = " ".join(words[:2000])
 
         prompt = self._build_classification_prompt(sample, title)
 
@@ -46,7 +45,7 @@ class DocumentClassifierService:
             # Fallback to basic classification
             return self._basic_classification(text, title)
 
-    def _build_classification_prompt(self, sample_text: str, title: Optional[str] = None) -> str:
+    def _build_classification_prompt(self, sample_text: str, title: str | None = None) -> str:
         """Build prompt for document classification."""
         return f"""Analyze this document and classify its type.
 
@@ -109,14 +108,28 @@ JSON:"""
             reasoning=response.get("reasoning"),
         )
 
-    def _basic_classification(self, text: str, title: Optional[str] = None) -> DocumentClassification:
+    def _basic_classification(self, text: str, title: str | None = None) -> DocumentClassification:
         """Fallback basic classification using heuristics."""
         text_lower = text.lower()
         title_lower = (title or "").lower()
 
         # Check for strategic/practical book indicators
-        strategic_indicators = ["estrategia", "táctica", "guerra", "victoria", "enemigo", "ley", "principio", "poder", "seducción", "arte de", "sun tzu"]
-        strategic_score = sum(3 for ind in strategic_indicators if ind in text_lower or ind in title_lower)  # Weight x3 for stronger detection
+        strategic_indicators = [
+            "estrategia",
+            "táctica",
+            "guerra",
+            "victoria",
+            "enemigo",
+            "ley",
+            "principio",
+            "poder",
+            "seducción",
+            "arte de",
+            "sun tzu",
+        ]
+        strategic_score = sum(
+            3 for ind in strategic_indicators if ind in text_lower or ind in title_lower
+        )  # Weight x3 for stronger detection
 
         # Check for narrative indicators
         narrative_indicators = ["dijo", "pensó", "miró", "personaje"]
@@ -146,7 +159,11 @@ JSON:"""
         return DocumentClassification(
             document_type=doc_type,
             confidence=confidence,
-            characteristics=[f"Strategic/practical guide detected" if strategic_score >= 4 else f"Basic heuristic: {doc_type.value}"],
+            characteristics=[
+                "Strategic/practical guide detected"
+                if strategic_score >= 4
+                else f"Basic heuristic: {doc_type.value}"
+            ],
             suggested_strategy=self._get_strategy_for_type(doc_type),
         )
 
@@ -210,14 +227,14 @@ Return JSON:
                 "Plot progression",
                 "Temporal sequence",
                 "Character relationships",
-                "Thematic elements"
+                "Thematic elements",
             ],
             visualization_type="timeline",
             special_features=[
                 "chronological_timeline",
                 "character_network",
                 "plot_arc_visualization",
-                "location_map"
+                "location_map",
             ],
         )
 
@@ -273,5 +290,3 @@ Return structured JSON.""",
             visualization_type="network",
             special_features=[],
         )
-
-

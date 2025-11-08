@@ -10,10 +10,10 @@ Enables use of LangChain pre-built chains while maintaining
 compatibility with existing custom implementations.
 """
 
-from typing import Optional
-from langchain_google_vertexai import VertexAI
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_google_vertexai import VertexAI
 from langchain_neo4j import Neo4jGraph
+
 from apps.ai.services.vertex_ai_client import get_vertex_client
 from core.db.connection import get_db
 from shared.config import get_settings
@@ -48,8 +48,10 @@ def get_langchain_llm(temperature: float = 0.3, max_tokens: int = 2048):
         )
 
     # Check if we're using Gemini API key mode (simpler, no service account needed)
-    gemini_api_key = getattr(settings, 'gemini_api_key', None) or getattr(settings, 'ai_api_key', None)
-    
+    gemini_api_key = getattr(settings, "gemini_api_key", None) or getattr(
+        settings, "ai_api_key", None
+    )
+
     if gemini_api_key:
         # Use Gemini API (simpler, works with just API key)
         logger.info("Using Gemini API for LangChain (API key mode)")
@@ -65,11 +67,15 @@ def get_langchain_llm(temperature: float = 0.3, max_tokens: int = 2048):
         except Exception as e:
             logger.error(f"Failed to initialize Gemini API for LangChain: {e}")
             # Fall through to try Vertex AI
-    
+
     # Try Vertex AI (requires service account credentials)
-    project_id = getattr(settings, 'vertex_ai_project_id', None) or getattr(settings, 'google_cloud_project', None) or getattr(settings, 'gcp_project_id', None)
-    location = getattr(settings, 'vertex_ai_location', 'us-central1')
-    
+    project_id = (
+        getattr(settings, "vertex_ai_project_id", None)
+        or getattr(settings, "google_cloud_project", None)
+        or getattr(settings, "gcp_project_id", None)
+    )
+    location = getattr(settings, "vertex_ai_location", "us-central1")
+
     if not project_id:
         raise RuntimeError(
             "Neither Gemini API key nor Vertex AI credentials found. "
@@ -113,7 +119,7 @@ def get_neo4j_graph() -> Neo4jGraph:
     """
     # Get connection details from settings
     settings = get_settings()
-    
+
     # Ensure Neo4j is configured
     db = get_db()  # This will initialize the driver if needed
 
@@ -130,8 +136,10 @@ def get_neo4j_graph() -> Neo4jGraph:
         try:
             graph.refresh_schema()
             schema_info = get_graph_schema_info(graph)
-            logger.info(f"   Schema loaded: {schema_info['node_count']} node types, "
-                       f"{schema_info['relationship_count']} relationship types")
+            logger.info(
+                f"   Schema loaded: {schema_info['node_count']} node types, "
+                f"{schema_info['relationship_count']} relationship types"
+            )
             logger.debug(f"   Node types: {', '.join(schema_info['node_types'][:10])}")
         except Exception as e:
             logger.warning(f"Could not refresh schema: {e}")
@@ -215,8 +223,8 @@ def test_langchain_connection() -> dict:
 
 
 # Singleton instances (lazy initialization)
-_langchain_llm: Optional[VertexAI] = None
-_neo4j_graph: Optional[Neo4jGraph] = None
+_langchain_llm: VertexAI | None = None
+_neo4j_graph: Neo4jGraph | None = None
 
 
 def get_cached_langchain_llm(temperature: float = 0.3) -> VertexAI:
@@ -255,4 +263,3 @@ def reset_cached_instances():
     _langchain_llm = None
     _neo4j_graph = None
     logger.info("Reset cached LangChain instances")
-

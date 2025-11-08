@@ -227,4 +227,3 @@ python3 scripts/test_vertex_ai.py
 ---
 
 **Configuración híbrida: Neo4j Aura (cloud) + Pulsar/MinIO (Docker local).** ✅
-

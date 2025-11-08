@@ -1,7 +1,7 @@
 """Auto-optimization service based on interaction patterns."""
 
-from datetime import datetime, timedelta
-from typing import Any, Optional
+from datetime import datetime
+from typing import Any
 
 from apps.ai.models.interaction import InteractionCategory, InteractionMetrics
 from apps.ai.services.interaction_service import InteractionService
@@ -178,9 +178,7 @@ class OptimizationService:
 
         return suggestions
 
-    async def _store_suggestions(
-        self, tenant_id: str, suggestions: list[OptimizationSuggestion]
-    ):
+    async def _store_suggestions(self, tenant_id: str, suggestions: list[OptimizationSuggestion]):
         """Store optimization suggestions in Neo4j."""
         query = """
         MATCH (t:Tenant {tenant_id: $tenant_id})
@@ -229,7 +227,7 @@ class OptimizationService:
         logger.info(f"Stored {len(suggestions)} optimization suggestions for {tenant_id}")
 
     async def get_suggestions(
-        self, tenant_id: str, category: Optional[str] = None, min_priority: int = 0
+        self, tenant_id: str, category: str | None = None, min_priority: int = 0
     ) -> list[OptimizationSuggestion]:
         """Get optimization suggestions."""
         query = """
@@ -286,9 +284,7 @@ class OptimizationService:
                 logger.info(f"Would auto-apply: {suggestion.title}")
                 applied.append(suggestion.suggestion_id)
             else:
-                skipped.append(
-                    {"id": suggestion.suggestion_id, "reason": "requires_manual_review"}
-                )
+                skipped.append({"id": suggestion.suggestion_id, "reason": "requires_manual_review"})
 
         return {
             "tenant_id": tenant_id,
@@ -298,4 +294,3 @@ class OptimizationService:
             "skipped": skipped,
             "timestamp": datetime.utcnow().isoformat(),
         }
-

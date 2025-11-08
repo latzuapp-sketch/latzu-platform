@@ -25,7 +25,7 @@ Creates the meta-model (entity definitions) for:
 #### 1. **Product Entity** (RF-01)
 - **Properties**: code, name, category, quantity, unitPrice, totalPrice, supplier, notes
 - **Categories**: Puente Grúa, Repuesto, Servicio, Instalación, Mantenimiento
-- **Validations**: 
+- **Validations**:
   - Code pattern: `^[A-Z0-9-]+$`
   - Quantity min: 0
   - Unit price min: 0
@@ -677,7 +677,7 @@ Test is successful when:
 **In Neo4j Browser** (http://localhost:7474):
 ```cypher
 // View all entities for Puentes Grúa VZ
-MATCH (n) 
+MATCH (n)
 WHERE n.tenantKey = 'puentes_grua_vz'
 RETURN n
 LIMIT 100
@@ -730,4 +730,3 @@ This test creates a **complete, production-ready system** for Puentes Grúa VZ i
 ---
 
 **Run it now**: `./test_puentes_grua_complete.sh`
-

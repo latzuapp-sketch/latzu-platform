@@ -392,4 +392,3 @@ The test was stopping because:
 ---
 
 **Try it now**: `./test_puentes_grua_complete.sh`
-

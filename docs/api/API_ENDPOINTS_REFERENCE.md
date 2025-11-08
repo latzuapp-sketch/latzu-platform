@@ -543,4 +543,3 @@ curl -X POST "http://localhost:8001/ai/chat/sessions" \
 ---
 
 **Use the correct test script**: `./test_api_correct.sh`
-

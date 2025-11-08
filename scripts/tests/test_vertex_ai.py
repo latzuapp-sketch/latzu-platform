@@ -39,9 +39,7 @@ async def test_vertex_client():
         print("   Prompt: 'Di hola en 10 palabras'\n")
 
         response = await client.generate(
-            prompt="Di hola en exactamente 10 palabras",
-            temperature=0.7,
-            max_tokens=100
+            prompt="Di hola en exactamente 10 palabras", temperature=0.7, max_tokens=100
         )
 
         print(f"   Respuesta: {response}\n")
@@ -60,10 +58,7 @@ TEXT: {test_text}
 
 JSON:"""
 
-        json_response = await client.generate_json(
-            prompt=json_prompt,
-            temperature=0.2
-        )
+        json_response = await client.generate_json(prompt=json_prompt, temperature=0.2)
 
         print(f"   JSON extraído: {json_response}\n")
         print("   ✅ Test 2 pasado\n")
@@ -77,7 +72,9 @@ JSON:"""
 
         print(f"   Triples extraídos: {len(triples)}")
         for i, triple in enumerate(triples[:5], 1):
-            print(f"   {i}. {triple.get('subject')} → {triple.get('predicate')} → {triple.get('object')}")
+            print(
+                f"   {i}. {triple.get('subject')} → {triple.get('predicate')} → {triple.get('object')}"
+            )
         print()
         print("   ✅ Test 3 pasado\n")
 
@@ -95,6 +92,7 @@ JSON:"""
     except Exception as e:
         print(f"\n❌ Error: {e}\n")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -115,5 +113,3 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n\n❌ Error: {e}\n")
         sys.exit(1)
-
-

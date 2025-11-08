@@ -5,10 +5,8 @@ Procesa paso a paso, guardando en Neo4j conforme avanza,
 usando contexto previo para evitar redundancia.
 """
 
-import json
 import uuid
 from datetime import datetime
-from typing import Any, Optional
 
 from apps.ai.models.document_types import Character, NarrativeGraph, TimelineEvent
 from apps.ai.services.vertex_ai_client import get_vertex_client
@@ -69,7 +67,7 @@ class IncrementalNarrativeExtractor:
             await self._process_section_incremental(section, i, len(sections))
 
         # Crear resumen final
-        logger.info(f"\n✅ Extraction complete!")
+        logger.info("\n✅ Extraction complete!")
         logger.info(f"   Characters: {len(self.known_characters)}")
         logger.info(f"   Events: {len(self.previous_events)}")
         logger.info(f"   Locations: {len(self.known_locations)}")
@@ -103,16 +101,21 @@ class IncrementalNarrativeExtractor:
         RETURN n
         """
 
-        await self.db.execute_query(query, {
-            "tenant_id": tenant_id,
-            "graph_id": self.graph_id,
-            "title": title,
-            "created_at": datetime.utcnow().isoformat(),
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "tenant_id": tenant_id,
+                "graph_id": self.graph_id,
+                "title": title,
+                "created_at": datetime.utcnow().isoformat(),
+            },
+        )
 
         logger.info(f"✅ Created NarrativeGraph node: {self.graph_id}")
 
-    async def _process_section_incremental(self, section: dict, section_num: int, total_sections: int):
+    async def _process_section_incremental(
+        self, section: dict, section_num: int, total_sections: int
+    ):
         """Procesar una sección de forma incremental con contexto previo."""
 
         # Construir contexto acumulado para el LLM
@@ -155,7 +158,7 @@ class IncrementalNarrativeExtractor:
         if self.known_themes:
             parts.append(f"\nTEMAS IDENTIFICADOS: {', '.join(list(self.known_themes)[:5])}")
 
-        return '\n'.join(parts) if parts else "Esta es la primera sección."
+        return "\n".join(parts) if parts else "Esta es la primera sección."
 
     def _build_section_analysis_prompt(self, section: dict, context_summary: str) -> str:
         """Build prompt for analyzing a section with previous context."""
@@ -269,7 +272,7 @@ JSON:"""
                 char1=interaction.get("character1", "").lower(),
                 char2=interaction.get("character2", "").lower(),
                 relation_type=interaction.get("interaction_type", "INTERACTS_WITH"),
-                context=interaction.get("context", "")
+                context=interaction.get("context", ""),
             )
 
         # 3. Procesar eventos con relaciones semánticas
@@ -287,7 +290,7 @@ JSON:"""
                         self.last_event_id,
                         event.event_id,
                         relation_type,
-                        event_data.get("psychological_impact", "")
+                        event_data.get("psychological_impact", ""),
                     )
 
                 self.last_event_id = event.event_id
@@ -319,7 +322,9 @@ JSON:"""
         # Check aliases
         if not existing_char:
             for known_name, known_char in self.known_characters.items():
-                if name in known_char.aliases or any(alias in char_data.get("aliases", []) for alias in known_char.aliases):
+                if name in known_char.aliases or any(
+                    alias in char_data.get("aliases", []) for alias in known_char.aliases
+                ):
                     existing_char = known_char
                     break
 
@@ -332,7 +337,9 @@ JSON:"""
             existing_char.aliases = list(new_aliases)
 
             # Update description if better
-            if char_data.get("description") and len(char_data["description"]) > len(existing_char.description or ""):
+            if char_data.get("description") and len(char_data["description"]) > len(
+                existing_char.description or ""
+            ):
                 existing_char.description = char_data["description"]
 
             # Update role if specified
@@ -373,14 +380,17 @@ JSON:"""
         RETURN c
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "name": character.name,
-            "role": character.role or "unknown",
-            "description": character.description or "",
-            "traits": character.traits,
-            "aliases": character.aliases,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "name": character.name,
+                "role": character.role or "unknown",
+                "description": character.description or "",
+                "traits": character.traits,
+                "aliases": character.aliases,
+            },
+        )
 
     async def _update_character_in_neo4j(self, character: Character):
         """Actualizar personaje existente en Neo4j."""
@@ -394,16 +404,19 @@ JSON:"""
         RETURN c
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "name": character.name,
-            "aliases": character.aliases,
-            "description": character.description or "",
-            "role": character.role or "unknown",
-            "traits": character.traits,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "name": character.name,
+                "aliases": character.aliases,
+                "description": character.description or "",
+                "role": character.role or "unknown",
+                "traits": character.traits,
+            },
+        )
 
-    async def _process_event(self, event_data: dict, section: dict) -> Optional[TimelineEvent]:
+    async def _process_event(self, event_data: dict, section: dict) -> TimelineEvent | None:
         """Procesar evento y guardarlo inmediatamente."""
         event_id = str(uuid.uuid4())
 
@@ -411,11 +424,11 @@ JSON:"""
             event_id=event_id,
             title=event_data.get("title", ""),
             description=event_data.get("description", ""),
-            timestamp=section['title'],
+            timestamp=section["title"],
             entities_involved=event_data.get("characters", []),
             location=event_data.get("location"),
             importance=event_data.get("importance", 5),
-            sequence_number=section['number'] * 100 + event_data.get("sequence_in_section", 0),
+            sequence_number=section["number"] * 100 + event_data.get("sequence_in_section", 0),
         )
 
         if not event.title:
@@ -454,28 +467,27 @@ JSON:"""
         RETURN e
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "event_id": event.event_id,
-            "title": event.title,
-            "description": event.description,
-            "timestamp": event.timestamp or "",
-            "importance": event.importance,
-            "sequence_number": event.sequence_number or 0,
-            "location": event.location or "",
-            "entities_involved": event.entities_involved,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "event_id": event.event_id,
+                "title": event.title,
+                "description": event.description,
+                "timestamp": event.timestamp or "",
+                "importance": event.importance,
+                "sequence_number": event.sequence_number or 0,
+                "location": event.location or "",
+                "entities_involved": event.entities_involved,
+            },
+        )
 
         # Conectar evento con lugar si existe
         if event.location:
             await self._link_event_to_location(event.event_id, event.location)
 
     async def _create_semantic_event_relationship(
-        self,
-        prev_event_id: str,
-        next_event_id: str,
-        relation_type: str,
-        impact: str = ""
+        self, prev_event_id: str, next_event_id: str, relation_type: str, impact: str = ""
     ):
         """
         Crear relación SEMÁNTICA entre eventos consecutivos.
@@ -494,22 +506,21 @@ JSON:"""
         RETURN e1, r, e2
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "prev_id": prev_event_id,
-            "next_id": next_event_id,
-            "relation_type": relation_type,
-            "impact": impact,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "prev_id": prev_event_id,
+                "next_id": next_event_id,
+                "relation_type": relation_type,
+                "impact": impact,
+            },
+        )
 
         logger.info(f"  🔗 {relation_type}: Event {prev_event_id[:8]}... → {next_event_id[:8]}...")
 
     async def _create_character_relationship(
-        self,
-        char1: str,
-        char2: str,
-        relation_type: str,
-        context: str = ""
+        self, char1: str, char2: str, relation_type: str, context: str = ""
     ):
         """
         Crear relación ESPECÍFICA entre personajes.
@@ -531,13 +542,16 @@ JSON:"""
         RETURN c1, r, c2
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "char1": char1,
-            "char2": char2,
-            "relation_type": relation_type,
-            "context": context,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "char1": char1,
+                "char2": char2,
+                "relation_type": relation_type,
+                "context": context,
+            },
+        )
 
         logger.info(f"  👥 {char1} -[{relation_type}]→ {char2}")
 
@@ -556,11 +570,14 @@ JSON:"""
         RETURN c, e
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "char_name": char_name,
-            "event_id": event_id,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "char_name": char_name,
+                "event_id": event_id,
+            },
+        )
 
     async def _link_event_to_location(self, event_id: str, location: str):
         """Conectar evento con lugar donde ocurre."""
@@ -574,11 +591,14 @@ JSON:"""
         RETURN e, l
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "event_id": event_id,
-            "location": location.lower(),
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "event_id": event_id,
+                "location": location.lower(),
+            },
+        )
 
     async def _save_location(self, location: str):
         """Guardar lugar en Neo4j."""
@@ -589,10 +609,13 @@ JSON:"""
         RETURN l
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "name": location,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "name": location,
+            },
+        )
 
     async def _save_theme(self, theme: str):
         """Guardar tema en Neo4j."""
@@ -603,17 +626,20 @@ JSON:"""
         RETURN t
         """
 
-        await self.db.execute_query(query, {
-            "graph_id": self.graph_id,
-            "name": theme,
-        })
+        await self.db.execute_query(
+            query,
+            {
+                "graph_id": self.graph_id,
+                "name": theme,
+            },
+        )
 
     def _split_into_sections(self, text: str) -> list[dict]:
         """Split text into sections."""
         import re
 
         # Detectar capítulos
-        chapter_pattern = r'(CAPÍTULO|Capítulo|CHAPTER|Chapter|PARTE|Parte|BOOK|Libro)\s+([IVX\d]+)'
+        chapter_pattern = r"(CAPÍTULO|Capítulo|CHAPTER|Chapter|PARTE|Parte|BOOK|Libro)\s+([IVX\d]+)"
         chapters = list(re.finditer(chapter_pattern, text))
 
         sections = []
@@ -623,20 +649,23 @@ JSON:"""
                 start = match.start()
                 end = chapters[i + 1].start() if i + 1 < len(chapters) else len(text)
 
-                sections.append({
-                    "title": match.group(0),
-                    "number": i + 1,
-                    "text": text[start:end],
-                })
+                sections.append(
+                    {
+                        "title": match.group(0),
+                        "number": i + 1,
+                        "text": text[start:end],
+                    }
+                )
         else:
             # Dividir por tamaño
             chunk_size = 4000  # caracteres
             for i in range(0, len(text), chunk_size):
-                sections.append({
-                    "title": f"Sección {i // chunk_size + 1}",
-                    "number": i // chunk_size + 1,
-                    "text": text[i:i + chunk_size],
-                })
+                sections.append(
+                    {
+                        "title": f"Sección {i // chunk_size + 1}",
+                        "number": i // chunk_size + 1,
+                        "text": text[i : i + chunk_size],
+                    }
+                )
 
         return sections
-

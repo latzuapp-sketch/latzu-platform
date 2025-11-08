@@ -1,7 +1,6 @@
 """Service for managing interaction logs and analytics."""
 
 from datetime import datetime, timedelta
-from typing import Optional
 
 from apps.ai.models.interaction import (
     InteractionCategory,
@@ -83,7 +82,7 @@ class InteractionService:
             logger.error(f"Failed to log interaction: {e}")
             raise
 
-    async def categorize_interaction(self, interaction_id: str) -> Optional[InteractionCategory]:
+    async def categorize_interaction(self, interaction_id: str) -> InteractionCategory | None:
         """
         Auto-categorize an interaction using AI/ML heuristics.
 
@@ -154,7 +153,7 @@ class InteractionService:
         return InteractionCategory.OTHER
 
     async def get_metrics(
-        self, tenant_id: str, category: Optional[InteractionCategory] = None, days: int = 7
+        self, tenant_id: str, category: InteractionCategory | None = None, days: int = 7
     ) -> InteractionMetrics:
         """Get aggregated metrics for interactions."""
         since_date = datetime.utcnow() - timedelta(days=days)
@@ -229,7 +228,7 @@ class InteractionService:
     async def get_recent_interactions(
         self,
         tenant_id: str,
-        interaction_type: Optional[InteractionType] = None,
+        interaction_type: InteractionType | None = None,
         limit: int = 50,
     ) -> list[InteractionLog]:
         """Get recent interactions."""
@@ -281,4 +280,3 @@ class InteractionService:
             )
 
         return interactions
-

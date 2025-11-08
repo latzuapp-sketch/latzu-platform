@@ -14,4 +14,3 @@ fi
 cd "$(dirname "$0")"
 
 python3.12 scripts/extract_kg_from_file.py "$@"
-

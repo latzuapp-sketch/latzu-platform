@@ -12,10 +12,10 @@ Features:
 - Safety validation
 """
 
-from typing import Optional
-from langchain_neo4j import GraphCypherQAChain
 from langchain_core.prompts import PromptTemplate
-from apps.ai.services import  get_neo4j_graph
+from langchain_neo4j import GraphCypherQAChain
+
+from apps.ai.services import get_neo4j_graph
 from shared.logging import get_logger
 
 logger = get_logger(__name__)
@@ -322,11 +322,7 @@ class CypherQAService:
         )
 
     async def query(
-        self,
-        question: str,
-        graph_id: str,
-        tenant_id: str,
-        additional_params: Optional[dict] = None
+        self, question: str, graph_id: str, tenant_id: str, additional_params: dict | None = None
     ) -> dict:
         """
         Answer a question using generated Cypher query.
@@ -374,10 +370,7 @@ class CypherQAService:
             chain = self._create_qa_chain()
 
             # Execute query
-            result = chain.invoke({
-                "query": question,
-                **params
-            })
+            result = chain.invoke({"query": question, **params})
 
             # Extract intermediate steps (generated Cypher)
             cypher_query = None
@@ -393,7 +386,7 @@ class CypherQAService:
                             cypher_query = step[0]
                             break
 
-            logger.info(f"✅ Query executed successfully")
+            logger.info("✅ Query executed successfully")
             if cypher_query:
                 logger.info(f"📊 Generated Cypher:\n{cypher_query}")
 
@@ -405,7 +398,7 @@ class CypherQAService:
                 "metadata": {
                     "graph_id": graph_id,
                     "tenant_id": tenant_id,
-                }
+                },
             }
 
         except Exception as e:
@@ -421,7 +414,7 @@ class CypherQAService:
                 "metadata": {
                     "graph_id": graph_id,
                     "tenant_id": tenant_id,
-                }
+                },
             }
 
     def get_example_queries(self) -> dict:
@@ -442,7 +435,7 @@ class CypherQAService:
                     "What events involve [Character]?",
                     "How many characters are there?",
                     "What happens in sequence [N]?",
-                ]
+                ],
             },
             "informative_books": {
                 "description": "Questions for educational/strategic books",
@@ -455,7 +448,7 @@ class CypherQAService:
                     "Show me actionable principles for [context]",
                     "What are the prerequisites for [principle]?",
                     "How many chapters are there?",
-                ]
+                ],
             },
             "generic_knowledge_graphs": {
                 "description": "Questions for general knowledge graphs",
@@ -465,13 +458,13 @@ class CypherQAService:
                     "How are [entity1] and [entity2] connected?",
                     "What are the most connected entities?",
                     "Count the types of nodes in the graph",
-                ]
-            }
+                ],
+            },
         }
 
 
 # Singleton instance
-_cypher_qa_service: Optional[CypherQAService] = None
+_cypher_qa_service: CypherQAService | None = None
 
 
 def get_cypher_qa_service() -> CypherQAService:
@@ -482,4 +475,3 @@ def get_cypher_qa_service() -> CypherQAService:
         _cypher_qa_service = CypherQAService()
 
     return _cypher_qa_service
-

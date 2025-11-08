@@ -3,9 +3,7 @@
 import json
 import re
 import uuid
-from collections import Counter
-from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from apps.ai.models.document_types import DocumentType
 from apps.ai.models.knowledge_graph import (
@@ -15,7 +13,6 @@ from apps.ai.models.knowledge_graph import (
     Triple,
     TripleSource,
 )
-from apps.ai.models.document_types import DocumentType
 from apps.ai.services.ai_provider import get_ai_provider
 from apps.ai.services.document_classifier import DocumentClassifierService
 from apps.ai.services.incremental_narrative_extractor import IncrementalNarrativeExtractor
@@ -41,7 +38,7 @@ class KnowledgeExtractionService:
         text: str,
         tenant_id: str,
         title: str,
-        config: Optional[ExtractionConfig] = None,
+        config: ExtractionConfig | None = None,
         auto_detect_type: bool = True,
     ) -> Any:  # Can return KnowledgeGraph or NarrativeGraph
         """
@@ -68,7 +65,7 @@ class KnowledgeExtractionService:
             logger.info(f"  Strategy: {classification.suggested_strategy}")
 
             if classification.characteristics:
-                logger.info(f"  Characteristics:")
+                logger.info("  Characteristics:")
                 for char in classification.characteristics[:3]:
                     logger.info(f"    • {char}")
 
@@ -83,7 +80,10 @@ class KnowledgeExtractionService:
                 )
                 return narrative_graph
 
-            elif classification.document_type in [DocumentType.SELF_HELP, DocumentType.STRATEGY_GUIDE]:
+            elif classification.document_type in [
+                DocumentType.SELF_HELP,
+                DocumentType.STRATEGY_GUIDE,
+            ]:
                 logger.info("🎯 Using ADVANCED INFORMATIVE BOOK extractor")
                 logger.info("   ✓ Hybrid structure: Hierarchy + Semantic relations")
                 logger.info("   ✓ Rich metadata: difficulty, actionability, when to use")
@@ -160,7 +160,7 @@ class KnowledgeExtractionService:
         chunks = []
 
         for i in range(0, len(words), chunk_size - overlap):
-            chunk = ' '.join(words[i:i + chunk_size])
+            chunk = " ".join(words[i : i + chunk_size])
             if chunk:
                 chunks.append(chunk)
 
@@ -207,7 +207,7 @@ class KnowledgeExtractionService:
                     continue
 
                 if len(predicate.split()) > config.max_predicate_words:
-                    predicate = " ".join(predicate.split()[:config.max_predicate_words])
+                    predicate = " ".join(predicate.split()[: config.max_predicate_words])
 
                 triple = Triple(
                     subject=subject,
@@ -252,10 +252,10 @@ JSON:"""
             return []
 
         try:
-            response = re.sub(r'```json\n?', '', response)
-            response = re.sub(r'```\n?', '', response)
+            response = re.sub(r"```json\n?", "", response)
+            response = re.sub(r"```\n?", "", response)
 
-            json_match = re.search(r'\[.*\]', response, re.DOTALL)
+            json_match = re.search(r"\[.*\]", response, re.DOTALL)
             if json_match:
                 parsed = json.loads(json_match.group(0))
                 if isinstance(parsed, list):
@@ -279,7 +279,9 @@ JSON:"""
                 standardized.append(triple)
         return standardized
 
-    async def _infer_relationships(self, triples: list[Triple], config: ExtractionConfig) -> list[Triple]:
+    async def _infer_relationships(
+        self, triples: list[Triple], config: ExtractionConfig
+    ) -> list[Triple]:
         """Infer additional relationships."""
         # Simplified for now
         return []
@@ -316,17 +318,20 @@ JSON:"""
             RETURN g
             """
 
-            await self.db.execute_query(graph_query, {
-                "tenant_id": graph.tenant_id,
-                "graph_id": graph.graph_id,
-                "title": graph.title,
-                "created_at": graph.created_at.isoformat(),
-                "num_nodes": graph.num_nodes,
-                "num_edges": graph.num_edges,
-                "num_inferred": graph.num_inferred,
-            })
+            await self.db.execute_query(
+                graph_query,
+                {
+                    "tenant_id": graph.tenant_id,
+                    "graph_id": graph.graph_id,
+                    "title": graph.title,
+                    "created_at": graph.created_at.isoformat(),
+                    "num_nodes": graph.num_nodes,
+                    "num_edges": graph.num_edges,
+                    "num_inferred": graph.num_inferred,
+                },
+            )
 
-            logger.info(f"✅ Created KnowledgeGraph node")
+            logger.info("✅ Created KnowledgeGraph node")
 
             # 2. Crear entidades (KGEntity) with embeddings
             logger.info(f"   Creating {len(graph.entities)} entities with embeddings...")
@@ -344,10 +349,10 @@ JSON:"""
 
             except Exception as e:
                 logger.warning(f"   Could not generate embeddings: {e}")
-                logger.warning(f"   Falling back to creating entities without embeddings")
+                logger.warning("   Falling back to creating entities without embeddings")
                 embeddings = [None] * len(graph.entities)
 
-            for entity, embedding in zip(graph.entities, embeddings):
+            for entity, embedding in zip(graph.entities, embeddings, strict=False):
                 if embedding:
                     entity_query = """
                     MATCH (g:KnowledgeGraph {graph_id: $graph_id})
@@ -359,13 +364,16 @@ JSON:"""
                     RETURN e
                     """
 
-                    await self.db.execute_query(entity_query, {
-                        "graph_id": graph.graph_id,
-                        "entity_id": entity.entity_id,
-                        "name": entity.name,
-                        "embedding": embedding,
-                        "tenant_id": graph.tenant_id,
-                    })
+                    await self.db.execute_query(
+                        entity_query,
+                        {
+                            "graph_id": graph.graph_id,
+                            "entity_id": entity.entity_id,
+                            "name": entity.name,
+                            "embedding": embedding,
+                            "tenant_id": graph.tenant_id,
+                        },
+                    )
                 else:
                     # Fallback without embedding
                     entity_query = """
@@ -377,12 +385,15 @@ JSON:"""
                     RETURN e
                     """
 
-                    await self.db.execute_query(entity_query, {
-                        "graph_id": graph.graph_id,
-                        "entity_id": entity.entity_id,
-                        "name": entity.name,
-                        "tenant_id": graph.tenant_id,
-                    })
+                    await self.db.execute_query(
+                        entity_query,
+                        {
+                            "graph_id": graph.graph_id,
+                            "entity_id": entity.entity_id,
+                            "name": entity.name,
+                            "tenant_id": graph.tenant_id,
+                        },
+                    )
 
             logger.info(f"   ✓ Created {len(graph.entities)} entities with embeddings")
 
@@ -403,15 +414,18 @@ JSON:"""
                 RETURN r
                 """
 
-                await self.db.execute_query(rel_query, {
-                    "graph_id": graph.graph_id,
-                    "subject": triple.subject,
-                    "predicate": triple.predicate,
-                    "object": triple.object,
-                    "inferred": triple.inferred,
-                    "confidence": triple.confidence,
-                    "source": triple.source.value,
-                })
+                await self.db.execute_query(
+                    rel_query,
+                    {
+                        "graph_id": graph.graph_id,
+                        "subject": triple.subject,
+                        "predicate": triple.predicate,
+                        "object": triple.object,
+                        "inferred": triple.inferred,
+                        "confidence": triple.confidence,
+                        "source": triple.source.value,
+                    },
+                )
 
             logger.info(f"   ✓ Created {len(graph.triples)} relationships")
             logger.info(f"✅ Complete graph saved to Neo4j: {graph.graph_id}")
@@ -419,4 +433,5 @@ JSON:"""
         except Exception as e:
             logger.error(f"Error saving to Neo4j: {e}")
             import traceback
+
             logger.error(traceback.format_exc())

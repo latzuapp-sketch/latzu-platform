@@ -5,9 +5,8 @@ Provides text embedding generation for semantic search and RAG.
 Uses Google's textembedding-gecko model via Vertex AI.
 """
 
-from typing import List, Optional
-from functools import lru_cache
 import hashlib
+
 from shared.logging import get_logger
 
 logger = get_logger(__name__)
@@ -16,6 +15,7 @@ logger = get_logger(__name__)
 _EMBEDDINGS_AVAILABLE = False
 try:
     from langchain_google_vertexai import VertexAIEmbeddings
+
     _EMBEDDINGS_AVAILABLE = True
 except ImportError:
     logger.warning("VertexAIEmbeddings not available. Install langchain-google-vertexai.")
@@ -37,11 +37,7 @@ class EmbeddingService:
         embeddings = await service.generate_embeddings(["text1", "text2"])
     """
 
-    def __init__(
-        self,
-        model_name: str = "textembedding-gecko@003",
-        cache_size: int = 1000
-    ):
+    def __init__(self, model_name: str = "textembedding-gecko@003", cache_size: int = 1000):
         """
         Initialize embedding service.
 
@@ -56,9 +52,7 @@ class EmbeddingService:
             )
 
         try:
-            self.embeddings = VertexAIEmbeddings(
-                model_name=model_name
-            )
+            self.embeddings = VertexAIEmbeddings(model_name=model_name)
             self.model_name = model_name
             self.cache_size = cache_size
 
@@ -69,7 +63,7 @@ class EmbeddingService:
             logger.error(f"Failed to initialize Embedding Service: {e}")
             raise RuntimeError(f"Failed to initialize embeddings: {e}") from e
 
-    async def generate_embedding(self, text: str) -> List[float]:
+    async def generate_embedding(self, text: str) -> list[float]:
         """
         Generate embedding for single text.
 
@@ -107,7 +101,7 @@ class EmbeddingService:
             logger.error(f"Text was: {text[:200]}...")
             raise
 
-    async def generate_embeddings(self, texts: List[str]) -> List[List[float]]:
+    async def generate_embeddings(self, texts: list[str]) -> list[list[float]]:
         """
         Generate embeddings for multiple texts (batch).
 
@@ -148,7 +142,7 @@ class EmbeddingService:
                 new_embeddings = await self.embeddings.aembed_documents(uncached_texts)
 
                 # Insert into results and cache
-                for idx, embedding in zip(uncached_indices, new_embeddings):
+                for idx, embedding in zip(uncached_indices, new_embeddings, strict=False):
                     results[idx] = embedding
                     self._add_to_cache(texts[idx], embedding)
 
@@ -165,7 +159,7 @@ class EmbeddingService:
         """Generate cache key for text."""
         return hashlib.md5(text.encode()).hexdigest()
 
-    def _get_from_cache(self, text: str) -> Optional[List[float]]:
+    def _get_from_cache(self, text: str) -> list[float] | None:
         """
         Get embedding from cache.
 
@@ -174,11 +168,11 @@ class EmbeddingService:
         # Using simple dict cache for now
         # In production, use Redis or similar
         cache_key = self._get_cache_key(text)
-        return getattr(self, '_cache', {}).get(cache_key)
+        return getattr(self, "_cache", {}).get(cache_key)
 
-    def _add_to_cache(self, text: str, embedding: List[float]):
+    def _add_to_cache(self, text: str, embedding: list[float]):
         """Add embedding to cache."""
-        if not hasattr(self, '_cache'):
+        if not hasattr(self, "_cache"):
             self._cache = {}
 
         cache_key = self._get_cache_key(text)
@@ -193,13 +187,13 @@ class EmbeddingService:
 
     def clear_cache(self):
         """Clear the embedding cache."""
-        if hasattr(self, '_cache'):
+        if hasattr(self, "_cache"):
             self._cache.clear()
             logger.info("Embedding cache cleared")
 
     def get_cache_stats(self) -> dict:
         """Get cache statistics."""
-        cache = getattr(self, '_cache', {})
+        cache = getattr(self, "_cache", {})
         return {
             "cache_size": len(cache),
             "cache_max": self.cache_size,
@@ -223,12 +217,10 @@ class EmbeddingService:
 
 
 # Singleton instance
-_embedding_service: Optional[EmbeddingService] = None
+_embedding_service: EmbeddingService | None = None
 
 
-def get_embedding_service(
-    model_name: str = "textembedding-gecko@003"
-) -> EmbeddingService:
+def get_embedding_service(model_name: str = "textembedding-gecko@003") -> EmbeddingService:
     """
     Get or create embedding service instance.
 
@@ -247,5 +239,3 @@ def reset_embedding_service():
     global _embedding_service
     _embedding_service = None
     logger.debug("Reset embedding service singleton")
-
-

@@ -1,6 +1,6 @@
 """Chat API endpoints."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -20,7 +20,7 @@ class CreateSessionRequest(BaseModel):
     """Request to create a new chat session."""
 
     tenant_id: str
-    user_id: Optional[str] = None
+    user_id: str | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -38,7 +38,7 @@ class SendMessageRequest(BaseModel):
     session_id: str
     tenant_id: str
     message: str
-    user_id: Optional[str] = None
+    user_id: str | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -149,4 +149,3 @@ async def health_check():
         "service": "ai_chat",
         "active_sessions": len(chat_service.sessions),
     }
-

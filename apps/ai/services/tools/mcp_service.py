@@ -1,7 +1,8 @@
 """Model Context Protocol (MCP) Service - Core orchestration."""
 
 import time
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from apps.ai.models.mcp import (
     MCPContext,
@@ -29,8 +30,8 @@ class MCPRegistry:
         description: str,
         tool_type: MCPToolType,
         handler: Callable,
-        parameters: Optional[dict[str, Any]] = None,
-        required_permissions: Optional[list[str]] = None,
+        parameters: dict[str, Any] | None = None,
+        required_permissions: list[str] | None = None,
     ) -> MCPTool:
         """Register a new MCP tool."""
         tool = MCPTool(
@@ -46,16 +47,16 @@ class MCPRegistry:
         logger.info(f"Registered MCP tool: {tool_id} ({name})")
         return tool
 
-    def get_tool(self, tool_id: str) -> Optional[MCPTool]:
+    def get_tool(self, tool_id: str) -> MCPTool | None:
         """Get a tool by ID."""
         return self._tools.get(tool_id)
 
-    def get_handler(self, tool_id: str) -> Optional[Callable]:
+    def get_handler(self, tool_id: str) -> Callable | None:
         """Get a tool handler by ID."""
         return self._handlers.get(tool_id)
 
     def list_tools(
-        self, tool_type: Optional[MCPToolType] = None, enabled_only: bool = True
+        self, tool_type: MCPToolType | None = None, enabled_only: bool = True
     ) -> list[MCPTool]:
         """List all available tools."""
         tools = list(self._tools.values())
@@ -99,8 +100,8 @@ def mcp_tool(
     name: str,
     description: str,
     tool_type: MCPToolType,
-    parameters: Optional[dict[str, Any]] = None,
-    required_permissions: Optional[list[str]] = None,
+    parameters: dict[str, Any] | None = None,
+    required_permissions: list[str] | None = None,
 ):
     """Decorator to register a function as an MCP tool."""
 
@@ -122,7 +123,7 @@ def mcp_tool(
 class MCPService:
     """Service for executing MCP tools."""
 
-    def __init__(self, registry: Optional[MCPRegistry] = None):
+    def __init__(self, registry: MCPRegistry | None = None):
         self.registry = registry or get_mcp_registry()
 
     def get_available_tools(self, context: MCPContext) -> list[MCPTool]:
@@ -212,7 +213,7 @@ class MCPService:
 
     def validate_tool_parameters(
         self, tool_id: str, parameters: dict[str, Any]
-    ) -> tuple[bool, Optional[str]]:
+    ) -> tuple[bool, str | None]:
         """Validate tool parameters."""
         tool = self.registry.get_tool(tool_id)
         if not tool:
@@ -225,4 +226,3 @@ class MCPService:
                 return False, f"Missing required parameter: {param}"
 
         return True, None
-

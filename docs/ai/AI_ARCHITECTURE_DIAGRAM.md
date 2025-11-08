@@ -786,4 +786,3 @@ class MCPRegistry:
 ---
 
 This diagram provides a complete visual understanding of the Latzu AI system architecture, data flows, and interactions. Use it alongside the main analysis document for a comprehensive view.
-

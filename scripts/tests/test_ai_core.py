@@ -14,10 +14,10 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
+from apps.ai.models.mcp import MCPContext, MCPRequest
 from apps.ai.services.chat_service import ChatService
 from apps.ai.services.mcp_service import MCPService, get_mcp_registry
 from apps.ai.services.optimization_service import OptimizationService
-from apps.ai.models.mcp import MCPContext, MCPRequest
 
 
 async def test_chat():
@@ -28,18 +28,12 @@ async def test_chat():
         service = ChatService()
 
         # Create session
-        session = await service.create_session(
-            tenant_id="test",
-            user_id="test_user"
-        )
+        session = await service.create_session(tenant_id="test", user_id="test_user")
         print(f"✅ Session created: {session.session_id}")
 
         # Send message
         response = await service.send_message(
-            session_id=session.session_id,
-            message="Hello!",
-            tenant_id="test",
-            user_id="test_user"
+            session_id=session.session_id, message="Hello!", tenant_id="test", user_id="test_user"
         )
         print(f"✅ Message sent, response: {response.message[:50]}...")
 
@@ -66,20 +60,14 @@ async def test_mcp():
             tool = tools[0]
             print(f"✅ Testing tool: {tool.name}")
 
-            context = MCPContext(
-                tenant_id="test",
-                permissions=[]
-            )
+            context = MCPContext(tenant_id="test", permissions=[])
 
             # Test validate_data tool (doesn't require permissions)
             if tool.tool_id == "validate_data":
                 request = MCPRequest(
                     tool_id="validate_data",
-                    parameters={
-                        "schema": {"type": "object"},
-                        "data": {"test": "value"}
-                    },
-                    context=context
+                    parameters={"schema": {"type": "object"}, "data": {"test": "value"}},
+                    context=context,
                 )
 
                 response = await service.execute_tool(request)
@@ -161,4 +149,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

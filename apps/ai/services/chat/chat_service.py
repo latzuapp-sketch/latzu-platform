@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from apps.ai.models.chat import (
     ChatMessage,
@@ -10,7 +10,6 @@ from apps.ai.models.chat import (
     ChatSession,
     FlowContext,
     FlowStep,
-    FlowStepType,
     MessageRole,
 )
 from apps.ai.services.ai_provider import get_ai_provider
@@ -31,7 +30,7 @@ class ChatService:
         self.sessions: dict[str, ChatSession] = {}  # In-memory cache
 
     async def create_session(
-        self, tenant_id: str, user_id: Optional[str] = None, metadata: Optional[dict] = None
+        self, tenant_id: str, user_id: str | None = None, metadata: dict | None = None
     ) -> ChatSession:
         """Create a new chat session."""
         session_id = str(uuid.uuid4())
@@ -80,7 +79,7 @@ class ChatService:
 
         await self.db.execute_query(query, params)
 
-    async def get_session(self, session_id: str) -> Optional[ChatSession]:
+    async def get_session(self, session_id: str) -> ChatSession | None:
         """Get a chat session."""
         # Check memory first
         if session_id in self.sessions:
@@ -143,8 +142,8 @@ class ChatService:
         session_id: str,
         message: str,
         tenant_id: str,
-        user_id: Optional[str] = None,
-        metadata: Optional[dict] = None,
+        user_id: str | None = None,
+        metadata: dict | None = None,
     ) -> ChatResponse:
         """
         Send a message and get a response.
@@ -169,9 +168,7 @@ class ChatService:
         # Regular chat (no flow)
         return await self._handle_regular_message(session, message)
 
-    async def _handle_regular_message(
-        self, session: ChatSession, message: str
-    ) -> ChatResponse:
+    async def _handle_regular_message(self, session: ChatSession, message: str) -> ChatResponse:
         """Handle regular chat message (no flow)."""
         # Here you'd integrate with your AI model (OpenAI, Claude, etc.)
         # For now, a simple response
@@ -295,7 +292,7 @@ class ChatService:
 
     async def _validate_step_input(
         self, input_value: str, validation_rules: dict[str, Any]
-    ) -> tuple[bool, Optional[str]]:
+    ) -> tuple[bool, str | None]:
         """Validate user input against rules."""
         # Simple validation - extend as needed
         if "min_length" in validation_rules:
@@ -324,7 +321,7 @@ class ChatService:
 
     async def _get_next_step(
         self, flow: FlowContext, current_step: FlowStep, user_input: str
-    ) -> Optional[FlowStep]:
+    ) -> FlowStep | None:
         """Determine next step in flow (supports conditional branching)."""
         # Check conditions
         if current_step.conditions:
@@ -453,17 +450,11 @@ class ChatService:
         # Build context from session
         context = {
             "user_profile": session.context.get("user_profile", {}),
-            "chat_history": [
-                f"{msg.role.value}: {msg.content}"
-                for msg in session.messages[-10:]
-            ]
+            "chat_history": [f"{msg.role.value}: {msg.content}" for msg in session.messages[-10:]],
         }
 
         # Generate response using AI provider
-        response = await self.ai_provider.generate_response(
-            prompt=message,
-            context=context
-        )
+        response = await self.ai_provider.generate_response(prompt=message, context=context)
 
         return response
 
@@ -506,4 +497,3 @@ class ChatService:
                 "updated_at": session.updated_at.isoformat(),
             },
         )
-

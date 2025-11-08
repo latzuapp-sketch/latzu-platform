@@ -1,12 +1,10 @@
 """AI Provider Integration - Vertex AI / Gemini."""
 
-import os
 import re
-from typing import Any, Optional
+from typing import Any
 
 # Import the new Vertex AI client
 from apps.ai.services.vertex_ai_client import get_vertex_client
-
 from shared.config import get_settings
 from shared.logging import get_logger
 
@@ -16,6 +14,7 @@ logger = get_logger(__name__)
 _LANGCHAIN_AVAILABLE = False
 try:
     from apps.ai.services.langchain_integration import get_langchain_llm
+
     _LANGCHAIN_AVAILABLE = True
 except ImportError:
     logger.warning("LangChain not available. Text-to-Cypher and advanced features disabled.")
@@ -43,9 +42,9 @@ class AIProvider:
     async def generate_response(
         self,
         prompt: str,
-        context: Optional[dict[str, Any]] = None,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
+        context: dict[str, Any] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
         """Generate a response from the AI model."""
 
@@ -76,7 +75,7 @@ class AIProvider:
             logger.debug(f"Prompt was: {prompt[:200]}...")
             return self._get_demo_response(prompt, context)
 
-    def _build_prompt(self, prompt: str, context: Optional[dict[str, Any]] = None) -> str:
+    def _build_prompt(self, prompt: str, context: dict[str, Any] | None = None) -> str:
         """Build full prompt with context."""
         parts = []
 
@@ -87,7 +86,7 @@ class AIProvider:
         if context:
             if "user_profile" in context:
                 profile = context["user_profile"]
-                parts.append(f"\nConoces al usuario:")
+                parts.append("\nConoces al usuario:")
                 if "name" in profile:
                     parts.append(f"- Nombre: {profile['name']}")
                 if "occupation" in profile:
@@ -108,7 +107,7 @@ class AIProvider:
 
         return "\n".join(parts)
 
-    def _get_demo_response(self, prompt: str, context: Optional[dict[str, Any]] = None) -> str:
+    def _get_demo_response(self, prompt: str, context: dict[str, Any] | None = None) -> str:
         """Get demo response when AI is not available."""
 
         # Check if this is a knowledge extraction request
@@ -147,12 +146,12 @@ class AIProvider:
         """Get demo response for knowledge extraction."""
         # Extract simple triples from the text in the prompt
         # Look for the TEXT section
-        text_match = re.search(r'TEXT:.*?```\n(.*?)```', prompt, re.DOTALL)
+        text_match = re.search(r"TEXT:.*?```\n(.*?)```", prompt, re.DOTALL)
         if not text_match:
-            text_match = re.search(r'TEXT:\n(.*?)\n\n', prompt, re.DOTALL)
+            text_match = re.search(r"TEXT:\n(.*?)\n\n", prompt, re.DOTALL)
 
         if not text_match:
-            return '[]'
+            return "[]"
 
         text = text_match.group(1)
 
@@ -161,10 +160,19 @@ class AIProvider:
 
         # Pattern: X invented/created/developed Y
         patterns = [
-            (r'(\w+(?:\s+\w+)?)\s+(?:invented|created|developed|designed|built|founded)\s+(?:the\s+)?(\w+(?:\s+\w+)?)', 'created'),
-            (r'(\w+(?:\s+\w+)?)\s+(?:proposed|introduced|presented)\s+(?:the\s+)?(\w+(?:\s+\w+)?)', 'proposed'),
-            (r'(\w+(?:\s+\w+)?)\s+(?:worked|researched|studied)\s+(?:on\s+)?(?:the\s+)?(\w+(?:\s+\w+)?)', 'worked on'),
-            (r'(\w+(?:\s+\w+)?)\s+is\s+(?:a|an|the)\s+(\w+(?:\s+\w+)?)', 'is'),
+            (
+                r"(\w+(?:\s+\w+)?)\s+(?:invented|created|developed|designed|built|founded)\s+(?:the\s+)?(\w+(?:\s+\w+)?)",
+                "created",
+            ),
+            (
+                r"(\w+(?:\s+\w+)?)\s+(?:proposed|introduced|presented)\s+(?:the\s+)?(\w+(?:\s+\w+)?)",
+                "proposed",
+            ),
+            (
+                r"(\w+(?:\s+\w+)?)\s+(?:worked|researched|studied)\s+(?:on\s+)?(?:the\s+)?(\w+(?:\s+\w+)?)",
+                "worked on",
+            ),
+            (r"(\w+(?:\s+\w+)?)\s+is\s+(?:a|an|the)\s+(\w+(?:\s+\w+)?)", "is"),
         ]
 
         for pattern, predicate in patterns:
@@ -173,11 +181,7 @@ class AIProvider:
                 subject = match.group(1).lower().strip()
                 obj = match.group(2).lower().strip()
                 if subject and obj and subject != obj:
-                    triples.append({
-                        "subject": subject,
-                        "predicate": predicate,
-                        "object": obj
-                    })
+                    triples.append({"subject": subject, "predicate": predicate, "object": obj})
 
         # If no triples found, create some basic ones
         if not triples:
@@ -185,11 +189,16 @@ class AIProvider:
             words = text.split()
             if len(words) > 5:
                 triples = [
-                    {"subject": words[0].lower(), "predicate": "mentioned in", "object": "document"},
-                    {"subject": "document", "predicate": "contains", "object": "information"}
+                    {
+                        "subject": words[0].lower(),
+                        "predicate": "mentioned in",
+                        "object": "document",
+                    },
+                    {"subject": "document", "predicate": "contains", "object": "information"},
                 ]
 
         import json
+
         return json.dumps(triples[:20])
 
     def get_langchain_compatible(self, temperature: float = 0.3):
@@ -235,4 +244,3 @@ def get_ai_provider() -> AIProvider:
     if _ai_provider is None:
         _ai_provider = AIProvider()
     return _ai_provider
-

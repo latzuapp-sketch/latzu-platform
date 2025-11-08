@@ -159,4 +159,3 @@ echo -e "\nYou can now:"
 echo -e "  • View products: ${YELLOW}curl http://localhost:8000/api/$TENANT/product${NC}"
 echo -e "  • View schema: ${YELLOW}curl http://localhost:8000/api/schema/$TENANT/product${NC}"
 echo -e "  • Explore API: ${YELLOW}http://localhost:8000/docs${NC}"
-

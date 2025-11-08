@@ -24,4 +24,3 @@ echo "   Note: Neo4j is in Aura (cloud)"
 
 echo ""
 echo "✅ Infrastructure ready!"
-

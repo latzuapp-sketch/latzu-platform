@@ -6,11 +6,12 @@ No requiere Google Cloud Project ni configuraciones complejas.
 """
 
 import os
-from typing import Any, Optional
+from typing import Any
 
 try:
     from google import genai
     from google.genai.types import GenerateContentConfig
+
     GENAI_AVAILABLE = True
 except ImportError:
     GENAI_AVAILABLE = False
@@ -33,8 +34,8 @@ class VertexAIClient:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: Optional[str] = None,
+        api_key: str | None = None,
+        model: str | None = None,
     ):
         """
         Inicializar cliente de Gemini AI.
@@ -49,13 +50,13 @@ class VertexAIClient:
 
         # Get API key from multiple sources (prioriza GEMINI_API_KEY)
         self.api_key = (
-            api_key or
-            os.getenv("GEMINI_API_KEY") or
-            getattr(self.settings, 'gemini_api_key', None) or
-            os.getenv("VERTEX_AI_API_KEY") or
-            self.settings.vertex_ai_api_key or
-            self.settings.ai_api_key or
-            os.getenv("AI_API_KEY")
+            api_key
+            or os.getenv("GEMINI_API_KEY")
+            or getattr(self.settings, "gemini_api_key", None)
+            or os.getenv("VERTEX_AI_API_KEY")
+            or self.settings.vertex_ai_api_key
+            or self.settings.ai_api_key
+            or os.getenv("AI_API_KEY")
         )
 
         self._initialize()
@@ -75,22 +76,22 @@ class VertexAIClient:
             # Initialize client - MODO SIMPLE con solo API key
             self.client = genai.Client(api_key=self.api_key)
 
-            logger.info(f"✅ Gemini AI client initialized")
+            logger.info("✅ Gemini AI client initialized")
             logger.info(f"   Model: {self.model_name}")
             logger.info(f"   API Key: ***{self.api_key[-8:]}")
 
         except Exception as e:
             logger.error(f"Error initializing Gemini client: {e}")
-            logger.error(f"   Check your API key is valid")
+            logger.error("   Check your API key is valid")
             self.client = None
 
     async def generate(
         self,
         prompt: str,
-        model: Optional[str] = None,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
-        **kwargs
+        model: str | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        **kwargs,
     ) -> str:
         """
         Generar respuesta usando Vertex AI.
@@ -113,7 +114,7 @@ class VertexAIClient:
             config = GenerateContentConfig(
                 temperature=temperature or self.settings.ai_temperature,
                 max_output_tokens=max_tokens or self.settings.ai_max_tokens,
-                **kwargs
+                **kwargs,
             )
 
             # Generate content
@@ -124,9 +125,9 @@ class VertexAIClient:
             )
 
             # Extract text from response
-            if hasattr(response, 'text'):
+            if hasattr(response, "text"):
                 return response.text
-            elif hasattr(response, 'candidates') and response.candidates:
+            elif hasattr(response, "candidates") and response.candidates:
                 return response.candidates[0].content.parts[0].text
             else:
                 logger.error("Unexpected response format from Vertex AI")
@@ -137,11 +138,7 @@ class VertexAIClient:
             raise
 
     async def generate_json(
-        self,
-        prompt: str,
-        model: Optional[str] = None,
-        temperature: float = 0.2,
-        **kwargs
+        self, prompt: str, model: str | None = None, temperature: float = 0.2, **kwargs
     ) -> Any:
         """
         Generar respuesta en formato JSON.
@@ -157,10 +154,7 @@ class VertexAIClient:
             Objeto Python parseado del JSON
         """
         response_text = await self.generate(
-            prompt=prompt,
-            model=model,
-            temperature=temperature,
-            **kwargs
+            prompt=prompt, model=model, temperature=temperature, **kwargs
         )
 
         # Parse JSON from response
@@ -168,11 +162,11 @@ class VertexAIClient:
         import re
 
         # Remove markdown code blocks
-        response_text = re.sub(r'```json\n?', '', response_text)
-        response_text = re.sub(r'```\n?', '', response_text)
+        response_text = re.sub(r"```json\n?", "", response_text)
+        response_text = re.sub(r"```\n?", "", response_text)
 
         # Try to find JSON
-        json_match = re.search(r'\{.*\}|\[.*\]', response_text, re.DOTALL)
+        json_match = re.search(r"\{.*\}|\[.*\]", response_text, re.DOTALL)
         if json_match:
             try:
                 return json.loads(json_match.group(0))
@@ -205,6 +199,7 @@ def get_vertex_client() -> VertexAIClient:
 
 
 # Convenience functions for reusability
+
 
 async def generate_text(
     prompt: str,
@@ -260,4 +255,3 @@ JSON:"""
     except Exception as e:
         logger.error(f"Error extracting knowledge: {e}")
         return []
-
