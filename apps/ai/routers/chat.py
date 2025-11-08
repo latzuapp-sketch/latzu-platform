@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.ai.models.chat import ChatResponse, FlowStep
-from apps.ai.services.chat_service import ChatService
+from apps.ai.services.chat.chat_service import ChatService
 from shared.logging import get_logger
 
 logger = get_logger(__name__)

@@ -1,128 +1,91 @@
-# 📚 Documentación Latzu Platform
+# 📚 Latzu Platform Documentation
 
-## Índice de Documentación Organizada
-
----
-
-## 🚀 Para Empezar
-
-| Documento | Descripción | Tiempo |
-|-----------|-------------|--------|
-| [../README.md](../README.md) | Overview del proyecto completo | 5 min |
-| [../QUICK_START.md](../QUICK_START.md) | Inicio rápido en 5 minutos | 5 min |
-| [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) | Arquitectura del código | 10 min |
+**Complete documentation index**
 
 ---
 
-## 🤖 Sistema AI
+## ⚡ Quick Start
 
-| Documento | Descripción | Tiempo |
-|-----------|-------------|--------|
-| [AI_GUIDE.md](AI_GUIDE.md) | Guía COMPLETA del sistema AI | 60 min |
-
-**Contiene:**
-- Chat interactivo
-- Knowledge Graph Extractor
-- Tutor literario
-- Personalización
-- APIs
-- Queries Neo4j
+**→ [../START_HERE.md](../START_HERE.md)** - Master documentation index (start here!)
 
 ---
 
-## 🔄 Data Pipeline
+## 📁 Documentation Structure
 
-| Documento | Descripción | Tiempo |
-|-----------|-------------|--------|
-| [DATA_PIPELINE.md](DATA_PIPELINE.md) | Arquitectura técnica del pipeline | 30 min |
-| [DATA_PIPELINE_VISUAL.md](DATA_PIPELINE_VISUAL.md) ⭐ | Explicación visual con diagramas | 20 min |
-| [DATA_PIPELINE_GUIDE.md](DATA_PIPELINE_GUIDE.md) | Guía de uso del pipeline | 30 min |
+### 🤖 AI System
+📂 **[ai/](./ai/)**
+- **[AI_SYSTEM_README.md](./ai/AI_SYSTEM_README.md)** - AI system overview and quick start
+- **[AI_SYSTEM_ANALYSIS.md](./ai/AI_SYSTEM_ANALYSIS.md)** - Complete architecture analysis (88 pages)
+- **[AI_ARCHITECTURE_DIAGRAM.md](./ai/AI_ARCHITECTURE_DIAGRAM.md)** - Visual diagrams and flows
+- **[OPTIMIZATION_IMPLEMENTATION_GUIDE.md](./ai/OPTIMIZATION_IMPLEMENTATION_GUIDE.md)** - Optimization code (35 pages)
 
-**Incluye:**
-- Apache Pulsar setup
-- Stream processing
-- Data Lake (S3 + Delta Lake)
-- Feedback loops
-- Auto-mejora continua
+### 🌐 API Reference
+📂 **[api/](./api/)**
+- **[API_ENDPOINTS_REFERENCE.md](./api/API_ENDPOINTS_REFERENCE.md)** - Complete API reference with examples
 
----
+### 🧪 Testing
+📂 **[testing/](./testing/)**
+- **[PUENTES_GRUA_TEST_GUIDE.md](./testing/PUENTES_GRUA_TEST_GUIDE.md)** - Business system test guide
+- **[PUENTES_GRUA_SYSTEM_DIAGRAM.md](./testing/PUENTES_GRUA_SYSTEM_DIAGRAM.md)** - Business diagrams
+- **[RUN_THIS_NOW.md](./testing/RUN_THIS_NOW.md)** - Quick test guide
+- **[TEST_TROUBLESHOOTING.md](./testing/TEST_TROUBLESHOOTING.md)** - Debug guide
 
-## 🌐 Backend API
+### 📖 User Guides
+- **[AI_GUIDE.md](./AI_GUIDE.md)** - AI features guide
+- **[TESTING_GUIDE.md](./TESTING_GUIDE.md)** - Testing guide
+- **[OAUTH_SETUP.md](./OAUTH_SETUP.md)** - OAuth configuration
+- **[OAUTH_EXAMPLE.md](./OAUTH_EXAMPLE.md)** - OAuth examples
 
-| Documento | Descripción | Tiempo |
-|-----------|-------------|--------|
-| [../CREATE_ENTITY_API.md](../CREATE_ENTITY_API.md) | API del backend dinámico | 15 min |
-| [../CURL_EXAMPLES.md](../CURL_EXAMPLES.md) | Ejemplos prácticos de uso | 10 min |
+### ☁️ Deployment
+- **[AWS_S3_SETUP.md](./AWS_S3_SETUP.md)** - AWS S3 configuration
+- **[CONFIGURACION_AWS.md](./CONFIGURACION_AWS.md)** - AWS setup (Spanish)
+- **[CREDENCIALES_AWS.md](./CREDENCIALES_AWS.md)** - AWS credentials guide
 
----
-
-## 🔐 OAuth & Security
-
-| Documento | Descripción | Tiempo |
-|-----------|-------------|--------|
-| [OAUTH_SETUP.md](OAUTH_SETUP.md) | Configuración OAuth | 15 min |
-| [OAUTH_EXAMPLE.md](OAUTH_EXAMPLE.md) | Ejemplos de OAuth | 10 min |
-
----
-
-## 📊 Estado del Proyecto
-
-| Documento | Descripción |
-|-----------|-------------|
-| [PROYECTO_FINAL.md](PROYECTO_FINAL.md) | Resumen del proyecto completo |
-| [FINAL_STATUS.md](FINAL_STATUS.md) | Estado final de implementación |
+### 📊 Summaries
+- **[COMPLETE_SUMMARY.md](./COMPLETE_SUMMARY.md)** - Everything accomplished today
+- **[BUGS_FIXED.md](./BUGS_FIXED.md)** - Bugs found and fixed
 
 ---
 
-## 🗂️ Organización de Docs
+## 🎯 Documentation by Use Case
 
-```
-docs/
-├── README.md                    # Este archivo (índice)
-│
-├── 🤖 Sistema AI
-│   └── AI_GUIDE.md
-│
-├── 🔄 Data Pipeline
-│   ├── DATA_PIPELINE.md
-│   ├── DATA_PIPELINE_VISUAL.md  ⭐ Visual
-│   └── DATA_PIPELINE_GUIDE.md
-│
-├── 🔐 Security
-│   ├── OAUTH_SETUP.md
-│   └── OAUTH_EXAMPLE.md
-│
-└── 📊 Estado
-    ├── PROYECTO_FINAL.md
-    └── FINAL_STATUS.md
-```
+### "I want to understand the AI system"
+1. [ai/AI_SYSTEM_README.md](./ai/AI_SYSTEM_README.md) (10 min)
+2. [ai/AI_ARCHITECTURE_DIAGRAM.md](./ai/AI_ARCHITECTURE_DIAGRAM.md) (20 min)
+3. [ai/AI_SYSTEM_ANALYSIS.md](./ai/AI_SYSTEM_ANALYSIS.md) (60+ min)
 
----
+### "I want to optimize the system"
+1. [ai/AI_SYSTEM_ANALYSIS.md](./ai/AI_SYSTEM_ANALYSIS.md) - Redundancy analysis
+2. [ai/OPTIMIZATION_IMPLEMENTATION_GUIDE.md](./ai/OPTIMIZATION_IMPLEMENTATION_GUIDE.md) - Implementation code
 
-## 🎯 Rutas de Aprendizaje
+### "I want to use the API"
+1. [api/API_ENDPOINTS_REFERENCE.md](./api/API_ENDPOINTS_REFERENCE.md) - All endpoints
+2. http://localhost:8000/docs - Interactive API docs
 
-### Ruta 1: Usuario Final (30 min)
-1. README.md (overview)
-2. QUICK_START.md (setup)
-3. Usar el sistema
+### "I want to test the system"
+1. [testing/RUN_THIS_NOW.md](./testing/RUN_THIS_NOW.md) - Quick start
+2. [testing/PUENTES_GRUA_TEST_GUIDE.md](./testing/PUENTES_GRUA_TEST_GUIDE.md) - Complete guide
+3. Run: `./testing/test_puentes_grua_complete.sh`
 
-### Ruta 2: Developer (2 horas)
-1. README.md
-2. PROJECT_STRUCTURE.md
-3. AI_GUIDE.md
-4. DATA_PIPELINE_VISUAL.md
+### "I found a bug"
+1. [testing/TEST_TROUBLESHOOTING.md](./testing/TEST_TROUBLESHOOTING.md) - Debug guide
+2. [BUGS_FIXED.md](./BUGS_FIXED.md) - Known issues
 
-### Ruta 3: DevOps (1 hora)
-1. PROJECT_STRUCTURE.md
-2. DATA_PIPELINE.md
-3. Docker compose files
-
-### Ruta 4: Data Engineer (2 horas)
-1. DATA_PIPELINE_VISUAL.md ⭐
-2. DATA_PIPELINE.md (técnico)
-3. DATA_PIPELINE_GUIDE.md (uso)
+### "I want to deploy"
+1. [AWS_S3_SETUP.md](./AWS_S3_SETUP.md) - AWS configuration
+2. [CONFIGURACION_AWS.md](./CONFIGURACION_AWS.md) - Setup guide
+3. `../deployment/docker-compose.yml` - Docker setup
 
 ---
 
-**Documentación completa y organizada.** 📚✨
+## 📊 Statistics
 
+- **250+ pages** of comprehensive documentation
+- **40+ automated tests**
+- **23 AI services** across 6 routers
+- **3+ specialized extractors** with unique features
+- **Multi-tier extraction system** (basic → advanced → universal → optimized)
+
+---
+
+**Start here**: [../START_HERE.md](../START_HERE.md) 🚀

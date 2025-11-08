@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     ai_api_key: str = Field(default="", alias="AI_API_KEY")
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")  # SIMPLE: Solo API key
     vertex_ai_api_key: str = Field(default="", alias="VERTEX_AI_API_KEY")  # Alternativa con project
+    google_cloud_project: str = Field(default="", alias="GOOGLE_CLOUD_PROJECT")  # For Vertex AI
     ai_temperature: float = 0.7
     ai_max_tokens: int = 8000
     enable_ai_auto_optimization: bool = True

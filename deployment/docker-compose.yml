@@ -1,0 +1,23 @@
+version: '3.8'
+
+# ================================================================================
+# Latzu Platform - Docker Compose (Cloud Configuration)
+# ================================================================================
+# This configuration is for use with Neo4j Aura (cloud-hosted Neo4j).
+# No local Neo4j instance is needed.
+#
+# Setup:
+#   1. Configure .env with your Aura credentials (neo4j+s://...)
+#   2. Run services: docker-compose up -d
+#   3. Start API: uvicorn apps.api.main:app --reload
+#
+# For local Neo4j, you would need to add the neo4j service configuration.
+# ================================================================================
+
+services:
+  # Add your application services here if needed
+  # For now, this is a minimal configuration as we're using Neo4j Aura
+
+networks:
+  latzu_network:
+    driver: bridge

@@ -8,7 +8,7 @@ using natural language questions.
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
-from apps.ai.services.cypher_qa_service import get_cypher_qa_service
+from apps.ai.services.query.cypher_qa_service import get_cypher_qa_service
 from shared.logging import get_logger
 
 logger = get_logger(__name__)

@@ -15,7 +15,7 @@ Features:
 from typing import Optional
 from langchain_neo4j import GraphCypherQAChain
 from langchain_core.prompts import PromptTemplate
-from apps.ai.services.langchain_integration import get_langchain_llm, get_neo4j_graph
+from apps.ai.services import  get_neo4j_graph
 from shared.logging import get_logger
 
 logger = get_logger(__name__)

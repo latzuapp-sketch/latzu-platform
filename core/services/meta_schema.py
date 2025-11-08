@@ -76,11 +76,9 @@ class MetaSchemaService:
                 "properties": properties,
             }
 
-    def get_entity_schema(self, tenant_key: str, entity_key: str) -> dict[str, Any] | None:
-        """Get entity schema (sync wrapper for backward compatibility)."""
-        import asyncio
-
-        return asyncio.run(self.get_entity_def(tenant_key, entity_key))
+    async def get_entity_schema(self, tenant_key: str, entity_key: str) -> dict[str, Any] | None:
+        """Get entity schema."""
+        return await self.get_entity_def(tenant_key, entity_key)
 
     async def list_entity_defs(self, tenant_key: str) -> list[dict[str, Any]]:
         """List all entity definitions for tenant."""
@@ -108,11 +106,9 @@ class MetaSchemaService:
 
             return entities
 
-    def list_entities(self, tenant_key: str) -> list[dict[str, Any]]:
-        """List entities (sync wrapper for backward compatibility)."""
-        import asyncio
-
-        return asyncio.run(self.list_entity_defs(tenant_key))
+    async def list_entities(self, tenant_key: str) -> list[dict[str, Any]]:
+        """List entities."""
+        return await self.list_entity_defs(tenant_key)
 
     async def create_entity_def(
         self, tenant_key: str, entity_data: dict[str, Any]

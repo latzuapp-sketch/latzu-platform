@@ -1,4 +1,4 @@
-# ⚙️ Configuración Completa - Neo4j Aura + AWS
+    # ⚙️ Configuración Completa - Neo4j Aura + AWS
 
 ## Arquitectura de Servicios
 
@@ -29,7 +29,7 @@ Tu Neo4j Aura ya está corriendo. Solo necesitas las credenciales en `.env`:
 ```bash
 # En .env:
 NEO4J_URI=neo4j+s://xxxxx.databases.neo4j.io
-NEO4J_USER=neo4j  
+NEO4J_USER=neo4j
 NEO4J_PASSWORD=tu-password-de-aura
 ```
 

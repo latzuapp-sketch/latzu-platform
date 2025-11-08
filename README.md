@@ -1,225 +1,250 @@
-# 🚀 Latzu Platform
+# 🧠 Latzu Platform - AI-Powered Knowledge Management System
 
-**Complete Dynamic Entity System + Advanced AI with Neo4j Knowledge Graphs**
-
-A production-ready platform combining:
-- **Dynamic Entity System** - Schema-less, multi-tenant entities with Neo4j
-- **AI Features** - Text-to-Cypher, knowledge graph extraction, interactive chat, MCP tools
+**Advanced AI platform combining dynamic entities, knowledge graphs, natural language querying, and intelligent automation.**
 
 ---
 
-## ⚡ Quick Start (5 Minutes)
+## ⚡ Quick Start
 
-### 1. Setup
+### 1. **Read This First**
+📖 **[START_HERE.md](./START_HERE.md)** - Complete documentation index and quick start guide
+
+### 2. **Run the Complete Test**
 ```bash
-# Clone and configure
-cp env.template .env
-
-# Add your credentials to .env:
-# NEO4J_URI=neo4j+s://your-instance.databases.neo4j.io
-# NEO4J_USER=neo4j
-# NEO4J_PASSWORD=your-password
-# GEMINI_API_KEY=your-api-key
-
-# Install dependencies
-pip install -r requirements.txt
-# OR: poetry install
+./testing/test_puentes_grua_complete.sh
 ```
 
-### 2. Start Services
+Creates a complete business system (Puentes Grúa VZ) with 6 entity types, 11 records, and 40+ automated tests.
+
+### 3. **Explore the System**
+- **API Docs**: http://localhost:8000/docs
+- **AI Docs**: http://localhost:8001/docs
+- **Neo4j Browser**: http://localhost:7474
+
+---
+
+## 🎯 What Is This?
+
+Latzu is a **multi-modal AI platform** that enables:
+
+- **Dynamic Entity System** - Create any data model without coding
+- **AI-Powered Chat** - Conversational AI with multi-step flows
+- **Knowledge Extraction** - Automatically extract structured knowledge from text
+- **Natural Language Queries** - Ask questions in plain language, query Neo4j
+- **MCP Tools** - Extensible tool orchestration system
+- **Auto-Optimization** - Analyzes usage and suggests improvements
+
+---
+
+## 🏗️ Technology Stack
+
+- **AI/LLM**: Google Gemini 2.0 Flash
+- **Database**: Neo4j (graph database)
+- **Framework**: FastAPI (async Python)
+- **Embeddings**: Vertex AI text-embedding-gecko
+- **LangChain**: GraphCypherQAChain for NL queries
+
+---
+
+## 📂 Project Structure
+
+```
+latzu_platform/
+├── 📁 apps/
+│   ├── api/          # Dynamic Entity API (port 8000)
+│   └── ai/           # AI Services (port 8001)
+│       ├── core/      # Flow builders
+│       ├── models/    # Data structures
+│       ├── routers/   # API endpoints
+│       └── services/  # Business logic
+│           ├── ai/           # AI core (LLM, embeddings)
+│           ├── extraction/   # Knowledge extractors
+│           ├── optimization/ # Cost & performance optimization
+│           ├── interactive/  # Learning & exploration
+│           ├── chat/         # Chat services
+│           ├── query/        # Natural language queries
+│           └── tools/        # MCP tools
+│
+├── 📁 core/          # Shared core services
+│   ├── db/           # Neo4j connection
+│   └── services/     # Dynamic entities, meta-schema
+│
+├── 📁 shared/        # Shared utilities
+│   ├── config/       # Settings
+│   ├── logging/      # Logging
+│   └── utils/        # Validators, helpers
+│
+├── 📁 docs/          # All Documentation
+│   ├── ai/           # AI system docs
+│   ├── api/          # API reference
+│   ├── testing/      # Test guides
+│   ├── deployment/   # AWS, Azure configs
+│   └── guides/       # User guides
+│
+├── 📁 testing/       # Test scripts
+├── 📁 deployment/    # Docker, env configs
+├── 📁 samples/       # Sample text files
+├── 📁 scripts/       # Utility scripts
+├── 📁 examples/      # Demo examples
+└── 📁 tests/         # Unit & integration tests
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Set up environment
+cp deployment/env.template .env
+# Edit .env with your API keys
+
+# 3. Start Neo4j
+docker-compose -f deployment/docker-compose.yml up -d neo4j
+```
+
+### Start Services
+
 ```bash
 # Terminal 1: API Service
-uvicorn apps.api.main:app --reload --port 8000
+uvicorn apps.api.main:app --reload
 
 # Terminal 2: AI Service
 uvicorn apps.ai.main:app --reload --port 8001
 ```
 
-### 3. Test Everything
+### Run Tests
+
 ```bash
-# Run complete system test
-./test_complete_system.sh
+# Complete business system test
+./testing/test_puentes_grua_complete.sh
 
-# OR run unit tests
-pytest
+# Or run pytest
+pytest tests/
 ```
-
-**✅ Done! System is ready.**
 
 ---
 
 ## 📚 Documentation
 
-**Main Guide** - Everything in one place:
-- **[COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)** ← **START HERE**
+### For Everyone
+- **[START_HERE.md](./START_HERE.md)** - Master index and quick start ⭐
 
-Additional Resources:
-- **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** - Code organization
-- **[docs/AI_GUIDE.md](docs/AI_GUIDE.md)** - AI features reference
-- **API Docs**: http://localhost:8000/docs (when running)
-- **AI Docs**: http://localhost:8001/docs (when running)
+### For Understanding the AI System
+- **[docs/ai/AI_SYSTEM_README.md](./docs/ai/AI_SYSTEM_README.md)** - AI system overview
+- **[docs/ai/AI_SYSTEM_ANALYSIS.md](./docs/ai/AI_SYSTEM_ANALYSIS.md)** - Deep technical analysis (88 pages)
+- **[docs/ai/AI_ARCHITECTURE_DIAGRAM.md](./docs/ai/AI_ARCHITECTURE_DIAGRAM.md)** - Visual diagrams
+
+### For Optimization
+- **[docs/ai/OPTIMIZATION_IMPLEMENTATION_GUIDE.md](./docs/ai/OPTIMIZATION_IMPLEMENTATION_GUIDE.md)** - Production-ready optimization code
+
+### For API Development
+- **[docs/api/API_ENDPOINTS_REFERENCE.md](./docs/api/API_ENDPOINTS_REFERENCE.md)** - Complete API reference
+
+### For Testing
+- **[docs/testing/PUENTES_GRUA_TEST_GUIDE.md](./docs/testing/PUENTES_GRUA_TEST_GUIDE.md)** - Business system test guide
+- **[docs/testing/TEST_TROUBLESHOOTING.md](./docs/testing/TEST_TROUBLESHOOTING.md)** - Debugging guide
+
+### Summary
+- **[docs/COMPLETE_SUMMARY.md](./docs/COMPLETE_SUMMARY.md)** - Everything we accomplished
+- **[docs/BUGS_FIXED.md](./docs/BUGS_FIXED.md)** - Bugs found and fixed
 
 ---
 
-## 🎯 What Can It Do?
+## 🎯 Key Features
 
-### Dynamic Entities
-- Create any entity type on-the-fly
-- Multi-tenant support
-- Dynamic relationships
-- Custom validation rules
-- Audit logging
-
-### AI Features  
-- **Text-to-Cypher** - Ask questions in natural language, get database queries
-- **Knowledge Graphs** - Extract entities and relationships from text/books
-- **Interactive Chat** - Conversational AI with context
-- **MCP Tools** - AI can execute database queries, create entities, validate data
-- **Pattern Analysis** - Automatic optimization suggestions
-
-### Example Use Cases
-```bash
-# Create dynamic entities
-curl -X POST http://localhost:8000/api/dynamic/my-tenant/Product \
-  -d '{"data": {"name": "Laptop", "price": 999}}'
-
-# Ask questions about your data
-curl -X POST http://localhost:8001/ai/cypher-qa/query \
-  -d '{"question": "Show me all products under $1000"}'
-
-# Extract knowledge from text
-curl -X POST http://localhost:8001/ai/knowledge-graph/extract/text \
-  -d '{"text": "Apple was founded by Steve Jobs..."}'
+### 1. Dynamic Entity System
+Create any data model without code:
+```python
+POST /api/schema/{tenant}/entities
+# Define schema once, use forever
 ```
 
----
+### 2. Knowledge Extraction
+Intelligent extraction with 3+ specialized extractors:
+- **Narrative**: Stories with timeline, characters, events
+- **Informative**: Strategy guides with rich metadata
+- **Universal**: Works for any content type
+- **Ultra**: Advanced literary analysis
 
-## 🧪 Testing
-
-```bash
-# Complete integration test
-./test_complete_system.sh
-
-# Unit tests only
-pytest
-
-# Specific tests
-pytest tests/unit/test_langchain_integration.py -v
+### 3. Natural Language Queries
+Ask in plain language, get Cypher queries automatically:
+```
+"Who are the main characters?" → Cypher → Answer
 ```
 
-**All tests pass:** 51/51 unit tests ✅
+### 4. AI Chat
+Conversational AI with flows and context management
+
+### 5. MCP Tools
+Extensible tool execution system with permissions
 
 ---
 
-## 🏗️ Architecture
+## 🔧 Development
 
-```
-Latzu Platform
-├── apps/
-│   ├── api/          # REST API (Dynamic Entities)
-│   │   ├── routers/  # Entity, Schema, Relationship endpoints
-│   │   └── main.py
-│   └── ai/           # AI Services
-│       ├── routers/  # Chat, MCP, Cypher QA endpoints
-│       ├── services/ # AI logic, LangChain integration
-│       └── main.py
-├── core/
-│   ├── db/           # Neo4j connection
-│   └── services/     # Business logic
-├── shared/
-│   ├── config/       # Settings management
-│   └── logging/      # Structured logging
-└── tests/            # Test suite
-```
-
----
-
-## 🚀 Features
-
-### ✅ Working Now
-- Dynamic Entity System (fully functional)
-- Text-to-Cypher (natural language queries)
-- Knowledge Graph Extraction (from text/files)
-- Interactive Chat with Context
-- MCP Tool Architecture
-- Embedding Generation
-- Pattern Analysis & Optimization
-
-### 🔜 Coming Soon
-- Vector Search (semantic similarity)
-- RAG (Retrieval Augmented Generation)
-- Advanced query validation
-
----
-
-## 📊 Status
-
-- **Tests**: 51/51 passing ✅
-- **Coverage**: Core features tested
-- **Production**: Ready for use
-- **Neo4j**: Cloud (Aura) & Local supported
-- **AI**: Gemini/Vertex AI integrated
-
----
-
-## 💡 Need Help?
-
-1. **Setup Issues**: See [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)
-2. **API Reference**: http://localhost:8000/docs
-3. **AI Features**: http://localhost:8001/docs
-4. **Run Tests**: `./test_complete_system.sh`
-
----
-
-**Start here:** [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md) 🚀
-
----
-
-## 🛠️ Development
+### Running Locally
 
 ```bash
-# Run tests
-pytest
+# Install dependencies
+pip install -r requirements.txt
 
-# Specific test
-pytest tests/unit/test_langchain_integration.py -v
+# Activate virtual environment
+source venv/bin/activate
 
-# With coverage
-pytest --cov=apps --cov=core
+# Start services (see above)
+```
 
-# Integration test
-./test_complete_system.sh
+### Environment Variables
+
+```bash
+# Required
+GEMINI_API_KEY=your-key-here
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=your-password
+
+# Optional
+REDIS_URL=redis://localhost:6379
 ```
 
 ---
 
-## 💻 Tech Stack
+## 📊 System Status
 
-- **Backend**: FastAPI + Python 3.12
-- **Database**: Neo4j (Graph Database)
-- **AI**: Google Gemini/Vertex AI + LangChain
-- **Validation**: Pydantic
-- **Async**: Python asyncio
-- **Testing**: Pytest
+✅ **Backend**: Production-ready
+✅ **AI Services**: Fully integrated
+✅ **Testing**: 40+ automated tests
+✅ **Documentation**: 250+ pages
+⏭️ **Frontend**: Next phase
 
 ---
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open Pull Request
+1. Read **[START_HERE.md](./START_HERE.md)**
+2. Check **[docs/ai/AI_SYSTEM_ANALYSIS.md](./docs/ai/AI_SYSTEM_ANALYSIS.md)** for architecture
+3. Run tests: `pytest tests/`
+4. Follow coding standards in documentation
 
 ---
 
 ## 📝 License
 
-MIT License - See [LICENSE](LICENSE)
+See [LICENSE](./LICENSE) file.
 
 ---
 
-**Production-ready AI + Dynamic Entity Platform** 🚀
+## 📞 Support
 
-**Get Started:** [COMPLETE_SYSTEM_GUIDE.md](COMPLETE_SYSTEM_GUIDE.md)
+- **Documentation**: See `docs/` folder
+- **Issues**: Found and fixed - see `docs/BUGS_FIXED.md`
+- **API Reference**: See `docs/api/API_ENDPOINTS_REFERENCE.md`
+
+---
+
+**For complete documentation, start with [START_HERE.md](./START_HERE.md)** 🚀

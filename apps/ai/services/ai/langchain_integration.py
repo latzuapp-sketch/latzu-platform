@@ -3,6 +3,7 @@ LangChain integration for Latzu Platform.
 
 This module provides LangChain wrappers for our existing infrastructure:
 - Vertex AI LLM wrapper
+- Gemini API wrapper (when using API key)
 - Neo4j Graph wrapper
 
 Enables use of LangChain pre-built chains while maintaining
@@ -11,6 +12,7 @@ compatibility with existing custom implementations.
 
 from typing import Optional
 from langchain_google_vertexai import VertexAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_neo4j import Neo4jGraph
 from apps.ai.services.vertex_ai_client import get_vertex_client
 from core.db.connection import get_db
@@ -20,39 +22,60 @@ from shared.logging import get_logger
 logger = get_logger(__name__)
 
 
-def get_langchain_llm(temperature: float = 0.3, max_tokens: int = 2048) -> VertexAI:
+def get_langchain_llm(temperature: float = 0.3, max_tokens: int = 2048):
     """
-    Get LangChain-compatible LLM using our Vertex AI client.
+    Get LangChain-compatible LLM using Gemini API or Vertex AI.
 
     Args:
         temperature: Controls randomness (0.0 = deterministic, 1.0 = creative)
         max_tokens: Maximum tokens in response
 
     Returns:
-        VertexAI LLM instance compatible with LangChain
+        LLM instance compatible with LangChain (ChatGoogleGenerativeAI or VertexAI)
 
     Raises:
-        RuntimeError: If Vertex AI is not properly configured
+        RuntimeError: If neither Gemini API nor Vertex AI is properly configured
     """
     vertex_client = get_vertex_client()
     settings = get_settings()
 
     if not vertex_client.is_available():
-        logger.warning("Vertex AI not configured. LangChain features will fail.")
-        logger.info("Set VERTEX_AI_API_KEY or GEMINI_API_KEY in .env to enable")
+        logger.warning("AI not configured. LangChain features will fail.")
+        logger.info("Set GEMINI_API_KEY or configure Vertex AI in .env to enable")
         raise RuntimeError(
-            "Vertex AI not configured. Cannot create LangChain LLM. "
-            "Please set VERTEX_AI_API_KEY or GEMINI_API_KEY in environment."
+            "AI not configured. Cannot create LangChain LLM. "
+            "Please set GEMINI_API_KEY or configure Vertex AI in environment."
         )
 
-    # Get project ID and location from settings (for full Vertex AI SDK)
-    project_id = getattr(settings, 'vertex_ai_project_id', None) or getattr(settings, 'gcp_project_id', None)
+    # Check if we're using Gemini API key mode (simpler, no service account needed)
+    gemini_api_key = getattr(settings, 'gemini_api_key', None) or getattr(settings, 'ai_api_key', None)
+    
+    if gemini_api_key:
+        # Use Gemini API (simpler, works with just API key)
+        logger.info("Using Gemini API for LangChain (API key mode)")
+        try:
+            llm = ChatGoogleGenerativeAI(
+                model=vertex_client.model_name,
+                google_api_key=gemini_api_key,
+                temperature=temperature,
+                max_output_tokens=max_tokens,
+            )
+            logger.info(f"✅ LangChain LLM initialized: {vertex_client.model_name} (Gemini API)")
+            return llm
+        except Exception as e:
+            logger.error(f"Failed to initialize Gemini API for LangChain: {e}")
+            # Fall through to try Vertex AI
+    
+    # Try Vertex AI (requires service account credentials)
+    project_id = getattr(settings, 'vertex_ai_project_id', None) or getattr(settings, 'google_cloud_project', None) or getattr(settings, 'gcp_project_id', None)
     location = getattr(settings, 'vertex_ai_location', 'us-central1')
     
     if not project_id:
-        logger.warning("No GCP project_id configured. Using API key mode for Vertex AI.")
-        # In API key mode, we can still use VertexAI but without project
-        project_id = "temp-project"  # Required by SDK but not used in API key mode
+        raise RuntimeError(
+            "Neither Gemini API key nor Vertex AI credentials found. "
+            "Please set GEMINI_API_KEY in .env for simple setup, or configure "
+            "GOOGLE_APPLICATION_CREDENTIALS for Vertex AI."
+        )
 
     try:
         llm = VertexAI(
@@ -63,14 +86,16 @@ def get_langchain_llm(temperature: float = 0.3, max_tokens: int = 2048) -> Verte
             max_output_tokens=max_tokens,
         )
 
-        logger.info(f"✅ LangChain LLM initialized: {vertex_client.model_name}")
-        logger.debug(f"   Temperature: {temperature}, Max tokens: {max_tokens}")
-
+        logger.info(f"✅ LangChain LLM initialized: {vertex_client.model_name} (Vertex AI)")
         return llm
 
     except Exception as e:
         logger.error(f"Failed to initialize LangChain LLM: {e}")
-        raise RuntimeError(f"Failed to initialize LangChain LLM: {e}") from e
+        raise RuntimeError(
+            f"Failed to initialize LangChain LLM: {e}. "
+            "If you're using Gemini API, set GEMINI_API_KEY in .env. "
+            "For Vertex AI, set GOOGLE_APPLICATION_CREDENTIALS."
+        ) from e
 
 
 def get_neo4j_graph() -> Neo4jGraph:
